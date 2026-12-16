@@ -3,892 +3,2296 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bảng Thực Đơn Căng Tin Trường Học</title>
+  <title>KeepNotes — Ghi chú thông minh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #fdf8f3;
-      --surface: #ffffff;
-      --primary: #d94e1f;
-      --primary-dark: #b83d14;
-      --primary-soft: #fff1e6;
-      --accent: #2d6a4f;
-      --accent-soft: #e2ece9;
-      --warning: #d97706;
-      --warning-soft: #fef3c7;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --text: #1f2937;
-      --text-muted: #6b7280;
-      --border: #f0dec8;
-      --shadow: 0 6px 20px rgba(180, 83, 9, 0.08);
-      --radius: 16px;
-    }
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: #F6F7F9; color: #1F2937; overflow-x: hidden; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    /* Masonry Grid */
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 1rem;
     }
+    @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+    @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+    @media (min-width: 1280px) { .masonry-grid { column-count: 4; } }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px 16px 48px;
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
-
-    /* Top Control Header */
-    .toolbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 22px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    .toolbar-left h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .toolbar-left p {
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: inherit;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-      transform: translateY(-1px);
-    }
-
-    .btn-success {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-success:hover {
-      background: #1b4332;
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: #ffffff;
-      color: var(--text);
-      border: 1px solid #d1d5db;
-    }
-
-    .btn-outline:hover {
-      background: #f9fafb;
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    .btn-edit {
-      background: var(--warning-soft);
-      color: var(--warning);
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    .btn-edit:hover {
-      background: #fde68a;
-    }
-
-    .btn-delete {
-      background: var(--danger-soft);
-      color: var(--danger);
-      padding: 6px 12px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    .btn-delete:hover {
-      background: #fecaca;
-    }
-
-    .select-sort {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #d1d5db;
-      font-size: 0.9rem;
-      font-family: inherit;
-      background: #ffffff;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    /* Layout Grid */
-    .workspace {
-      display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* Form Panel */
-    .form-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 16px;
-    }
-
-    .form-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .badge-mode {
-      font-size: 0.75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .badge-mode.editing {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .form-group {
-      margin-bottom: 13px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #374151;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #ffffff;
-    }
-
-    .form-control:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(217, 78, 31, 0.14);
-    }
-
-    .img-preview-box {
-      margin-top: 8px;
-      width: 100%;
-      height: 135px;
-      border-radius: 10px;
-      border: 1px dashed #cbd5e1;
-      background: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-    }
-
-    .img-preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .form-btns {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    /* Menu Board Preview (Export Target) */
-    .menu-board {
-      background: #fff8f0;
-      border: 2px solid #f0dec8;
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-    }
-
-    .menu-banner {
-      background: linear-gradient(135deg, #d94e1f 0%, #ea580c 100%);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 22px 20px;
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .menu-banner h2 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      margin-bottom: 4px;
-    }
-
-    .menu-banner p {
-      font-size: 0.92rem;
-      color: #ffedd5;
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 18px;
-    }
-
-    .dish-card {
-      background: #ffffff;
-      border: 1px solid #f0dec8;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 10px rgba(217, 78, 31, 0.06);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.16s ease;
-    }
-
-    .dish-card:hover {
+    .masonry-item:hover {
       transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.07), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
     }
 
-    .dish-thumb {
-      width: 100%;
-      height: 160px;
-      background: #fff1e6;
-      position: relative;
-      overflow: hidden;
-    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
 
-    .dish-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .dish-tag {
+    /* Tooltip */
+    [data-tip] { position: relative; }
+    [data-tip]::after {
+      content: attr(data-tip);
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(217, 78, 31, 0.92);
-      color: #ffffff;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .dish-body {
-      padding: 14px 16px 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .dish-name {
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: #1f2937;
-      margin-bottom: 6px;
-    }
-
-    .dish-price {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: #d94e1f;
-      margin-bottom: 12px;
-    }
-
-    .dish-actions {
-      display: flex;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px dashed #e5e7eb;
-    }
-
-    .dish-actions .btn {
-      flex: 1;
-      justify-content: center;
-    }
-
-    .menu-footer {
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.86rem;
-      color: #6b7280;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: #1F2937;
+      color: #FFF;
+      font-size: 11px;
       font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.15s ease;
+      z-index: 60;
+    }
+    [data-tip]:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    .empty-msg {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 36px;
-      color: var(--text-muted);
-      background: #ffffff;
-      border-radius: 14px;
-      border: 1px dashed #d1d5db;
+    /* Animations */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
     }
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .animate-drawer { animation: slideInRight 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .animate-pop { animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Top Control Bar -->
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <h1>Quản Lý Thực Đơn Căng Tin</h1>
-        <p>Thêm, sửa, xóa món ăn, sắp xếp theo giá và xuất bảng thực đơn ra ảnh PNG chất lượng cao</p>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-gray-900">
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 bg-gray-900/40 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl border border-gray-100 w-full max-w-md p-7 animate-pop">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-400 flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-gray-900 leading-tight">KeepNotes</h1>
+            <p class="text-xs text-gray-400">Không gian ghi chú cá nhân</p>
+          </div>
+        </div>
+        <button id="closeAuthBtn" class="p-2 rounded-full hover:bg-gray-100 text-gray-400 hidden" title="Đóng">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div class="toolbar-actions">
-        <select id="sortSelect" class="select-sort" onchange="renderMenu()">
-          <option value="DEFAULT">Sắp xếp: Mặc định</option>
-          <option value="PRICE_ASC">Giá: Thấp → Cao</option>
-          <option value="PRICE_DESC">Giá: Cao → Thấp</option>
-        </select>
-        <button class="btn btn-outline" onclick="resetSampleMenu()">Khôi phục thực đơn mẫu</button>
-        <button class="btn btn-success" onclick="exportMenuToPNG()">Tải bảng thực đơn (PNG)</button>
+
+      <!-- Tabs -->
+      <div class="grid grid-cols-2 bg-gray-100 p-1 rounded-xl mb-5 text-sm font-medium">
+        <button id="tabLogin" class="py-2 rounded-lg bg-white text-gray-900 shadow-sm transition">Đăng nhập</button>
+        <button id="tabRegister" class="py-2 rounded-lg text-gray-500 hover:text-gray-800 transition">Đăng ký</button>
       </div>
-    </div>
 
-    <div class="workspace">
-      <!-- Left: Add / Edit Form -->
-      <aside class="form-panel">
-        <div class="form-title">
-          <span id="formHeading">Thêm Món Mới</span>
-          <span id="modeBadge" class="badge-mode">Chế độ thêm</span>
+      <form id="authForm" class="space-y-3.5">
+        <div id="nameFieldWrap" class="hidden">
+          <label class="block text-xs font-medium text-gray-600 mb-1">Tên hiển thị</label>
+          <input id="authName" type="text" placeholder="Nguyễn Văn A"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100" />
         </div>
-        <form id="dishForm">
-          <input type="hidden" id="editDishId" value="" />
-
-          <div class="form-group">
-            <label for="dishName">Tên món ăn *</label>
-            <input type="text" id="dishName" class="form-control" placeholder="VD: Cơm Tấm Sườn Bì Chả" required />
-          </div>
-
-          <div class="form-group">
-            <label for="dishPrice">Giá bán (VNĐ) *</label>
-            <input type="number" id="dishPrice" class="form-control" min="1000" step="500" placeholder="VD: 35000" required />
-          </div>
-
-          <div class="form-group">
-            <label for="dishTag">Nhãn phân loại</label>
-            <input type="text" id="dishTag" class="form-control" placeholder="VD: Món chính, Đồ uống..." value="Món ngon" />
-          </div>
-
-          <div class="form-group">
-            <label for="dishImageFile">Chọn ảnh từ máy tính</label>
-            <input type="file" id="dishImageFile" class="form-control" accept="image/*" onchange="handleFileUpload(event)" />
-          </div>
-
-          <div class="form-group">
-            <label for="dishImageUrl">Hoặc dán đường dẫn ảnh (URL)</label>
-            <input type="text" id="dishImageUrl" class="form-control" placeholder="https://... hoặc tự động tạo ảnh minh họa" oninput="handleUrlPreview()" />
-          </div>
-
-          <div class="img-preview-box" id="imgPreviewBox">
-            <span>Xem trước hình ảnh món ăn</span>
-          </div>
-
-          <div class="form-btns">
-            <button type="submit" class="btn btn-primary" id="submitBtn" style="flex: 1; justify-content: center;">
-              + Thêm vào thực đơn
-            </button>
-            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display: none;" onclick="cancelEdit()">
-              Hủy
-            </button>
-          </div>
-        </form>
-      </aside>
-
-      <!-- Right: Menu Display Board -->
-      <main class="menu-board" id="menuBoard">
-        <div class="menu-banner">
-          <h2>THỰC ĐƠN CĂNG TIN HÔM NAY</h2>
-          <p>Tươi ngon mỗi ngày • An toàn vệ sinh thực phẩm • Phục vụ tận tâm</p>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+          <input id="authEmail" type="email" required placeholder="ban@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100" />
         </div>
-
-        <div class="menu-grid" id="menuGrid"></div>
-
-        <div class="menu-footer" id="menuFooter">
-          Căng Tin Trường Học • Chúc Quý Khách Ngon Miệng!
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Mật khẩu</label>
+          <input id="authPassword" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100" />
         </div>
-      </main>
+        <p id="authError" class="text-xs text-rose-500 hidden"></p>
+        <button type="submit" id="authSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition shadow-sm">
+          Đăng nhập
+        </button>
+      </form>
+
+      <!-- Saved Accounts Quick Switch -->
+      <div id="savedAccountsWrap" class="mt-5 pt-4 border-t border-gray-100 hidden">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2.5">Chuyển nhanh tài khoản</p>
+        <div id="savedAccountsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
     </div>
   </div>
 
+  <!-- ==================== TOP NAVBAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80 h-16 px-4 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <button id="toggleSidebarBtn" data-tip="Danh mục" class="p-2.5 rounded-xl hover:bg-gray-100 text-gray-600 transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="flex items-center gap-2 select-none cursor-pointer" id="brandLogo">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-gray-800 hidden sm:inline">KeepNotes</span>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="flex-1 max-w-xl">
+      <div class="relative flex items-center">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none"></i>
+        <input id="searchInput" type="text" placeholder="Tìm ghi chú, việc cần làm, nhãn..."
+          class="w-full bg-gray-100/90 hover:bg-gray-100 focus:bg-white pl-10 pr-9 py-2 rounded-xl text-sm border border-transparent focus:border-gray-200 focus:shadow-sm focus:outline-none transition" />
+        <button id="clearSearchBtn" class="absolute right-2.5 p-1 rounded-full hover:bg-gray-200 text-gray-400 hidden">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-1.5">
+      <button id="viewToggleBtn" data-tip="Chế độ xem" class="p-2.5 rounded-xl hover:bg-gray-100 text-gray-600 transition">
+        <i id="viewToggleIcon" data-lucide="layout-list" class="w-5 h-5"></i>
+      </button>
+      <button id="activityBtn" data-tip="Nhật ký" class="relative p-2.5 rounded-xl hover:bg-gray-100 text-gray-600 transition">
+        <i data-lucide="history" class="w-5 h-5"></i>
+        <span id="activityBadge" class="w-2 h-2 rounded-full bg-amber-500 absolute top-2 right-2 hidden"></span>
+      </button>
+
+      <!-- Account Profile -->
+      <div class="relative ml-1">
+        <button id="userMenuBtn" class="flex items-center gap-2 p-1 pr-2.5 rounded-full hover:bg-gray-100 border border-gray-200/80 transition">
+          <div id="userAvatar" class="w-8 h-8 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center">U</div>
+          <span id="userNameLabel" class="text-xs font-semibold text-gray-700 max-w-[90px] truncate hidden md:inline">User</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-400"></i>
+        </button>
+
+        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-40 animate-pop">
+          <div class="px-4 py-2.5 border-b border-gray-100">
+            <p id="dropdownUserName" class="text-sm font-semibold text-gray-900 truncate">Người dùng</p>
+            <p id="dropdownUserEmail" class="text-xs text-gray-400 truncate">user@example.com</p>
+          </div>
+          <button id="switchAccountBtn" class="w-full px-4 py-2.5 text-left text-xs font-medium text-gray-700 hover:bg-gray-50 flex items-center gap-2.5">
+            <i data-lucide="users" class="w-4 h-4 text-gray-400"></i> Chuyển / Thêm tài khoản
+          </button>
+          <button id="logoutBtn" class="w-full px-4 py-2.5 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex relative">
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="w-60 shrink-0 bg-white/70 border-r border-gray-200/70 p-3 flex flex-col justify-between transition-all duration-200 overflow-y-auto h-[calc(100vh-4rem)] sticky top-16">
+      <div class="space-y-1">
+        <button data-nav="all" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-amber-100/80 text-amber-950 transition">
+          <i data-lucide="lightbulb" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Ghi chú</span>
+          <span id="countAll" class="sidebar-label ml-auto text-xs text-gray-500">0</span>
+        </button>
+
+        <button data-nav="reminders" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">
+          <i data-lucide="bell" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Nhắc nhở</span>
+          <span id="countReminders" class="sidebar-label ml-auto text-xs text-gray-400">0</span>
+        </button>
+
+        <!-- Tags Section -->
+        <div class="pt-3 mt-3 border-t border-gray-200/70">
+          <div class="flex items-center justify-between px-3.5 mb-1.5 sidebar-label">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Nhãn (Tags)</span>
+            <button id="openTagManagerBtn" data-tip="Tạo nhãn" class="p-1 rounded-lg hover:bg-gray-200/70 text-gray-500">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="sidebarTagsList" class="space-y-0.5"></div>
+        </div>
+
+        <div class="pt-3 mt-3 border-t border-gray-200/70">
+          <button data-nav="trash" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition">
+            <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label truncate">Thùng rác</span>
+            <span id="countTrash" class="sidebar-label ml-auto text-xs text-gray-400">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-label pt-3 border-t border-gray-100 text-[11px] text-gray-400 px-2 flex items-center justify-between">
+        <span>Lưu cục bộ</span>
+        <span id="storageUsageText">0%</span>
+      </div>
+    </aside>
+
+    <!-- Notes Canvas Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+      <!-- Quick Note Composer -->
+      <div id="quickComposerWrap" class="max-w-2xl mx-auto mb-8">
+        <div id="quickComposer" class="bg-white rounded-2xl border border-gray-200/90 shadow-sm hover:shadow-md transition-all overflow-hidden">
+          <!-- Cover Preview in Quick Composer -->
+          <div id="qcMediaPreview" class="hidden relative">
+            <img id="qcImageEl" src="" class="w-full max-h-60 object-cover" alt="Đính kèm" />
+            <button id="qcRemoveMediaBtn" data-tip="Xóa ảnh" class="absolute top-2.5 right-2.5 p-1.5 rounded-full bg-gray-900/70 text-white hover:bg-gray-900">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Collapsed Bar -->
+          <div id="qcCollapsed" class="flex items-center justify-between px-4 py-3 cursor-text">
+            <span class="text-sm text-gray-400 font-medium">Tạo ghi chú mới...</span>
+            <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+              <button id="qcQuickChecklistBtn" data-tip="Danh sách" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+                <i data-lucide="check-square" class="w-4 h-4"></i>
+              </button>
+              <button id="qcQuickDrawBtn" data-tip="Vẽ tay" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+                <i data-lucide="brush" class="w-4 h-4"></i>
+              </button>
+              <button id="qcQuickImageBtn" data-tip="Thêm ảnh" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+                <i data-lucide="image" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expanded Composer -->
+          <div id="qcExpanded" class="hidden p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <input id="qcTitle" type="text" placeholder="Tiêu đề"
+                class="w-full bg-transparent text-base font-semibold text-gray-900 placeholder-gray-400 focus:outline-none" />
+              <button id="qcPinBtn" data-tip="Ghim" class="p-2 rounded-full hover:bg-black/5 text-gray-400 transition">
+                <i data-lucide="pin" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Text Content -->
+            <textarea id="qcContent" rows="3" placeholder="Nội dung ghi chú..."
+              class="w-full bg-transparent text-sm text-gray-700 placeholder-gray-400 resize-none focus:outline-none"></textarea>
+
+            <!-- Checklist Content -->
+            <div id="qcChecklistWrap" class="hidden space-y-2">
+              <div id="qcChecklistItems" class="space-y-1.5"></div>
+              <div class="flex items-center gap-2 pl-1">
+                <i data-lucide="plus" class="w-4 h-4 text-gray-400"></i>
+                <input id="qcNewCheckItem" type="text" placeholder="Thêm mục (Enter)..."
+                  class="w-full bg-transparent text-sm text-gray-700 placeholder-gray-400 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Metadata Badges (Reminder, Tags, Collaborators) -->
+            <div id="qcBadges" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+
+            <!-- Toolbar -->
+            <div class="flex items-center justify-between pt-2 border-t border-black/5">
+              <div class="flex items-center gap-0.5 flex-wrap">
+                <button type="button" data-qc-action="color" data-tip="Màu nền" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="palette" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="reminder" data-tip="Nhắc nhở" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="bell-plus" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="collaborator" data-tip="Cộng tác" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="image" data-tip="Ảnh" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="image" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="draw" data-tip="Vẽ" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="brush" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="checklist" data-tip="Checklist" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="check-square" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-qc-action="tag" data-tip="Nhãn" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+                  <i data-lucide="tag" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <button id="qcSaveBtn" class="px-4 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition">
+                Lưu
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trash Banner -->
+      <div id="trashBanner" class="hidden max-w-2xl mx-auto mb-6 bg-amber-50 border border-amber-200/80 rounded-2xl px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs text-amber-900 font-medium">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600"></i>
+          <span>Ghi chú trong thùng rác</span>
+        </div>
+        <button id="emptyTrashBtn" class="text-xs font-semibold text-rose-600 hover:underline">Dọn sạch</button>
+      </div>
+
+      <!-- Active Filter Header -->
+      <div id="filterHeader" class="hidden mb-5 flex items-center gap-2">
+        <span id="filterTitle" class="text-sm font-bold text-gray-800"></span>
+        <button id="resetFilterBtn" class="p-1 rounded-full hover:bg-gray-200 text-gray-500" data-tip="Bỏ lọc">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Pinned Section -->
+      <section id="pinnedSection" class="hidden mb-8">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3 px-1">Đã ghim</h2>
+        <div id="pinnedContainer" class="masonry-grid"></div>
+      </section>
+
+      <!-- Others Section -->
+      <section id="othersSection">
+        <h2 id="othersHeading" class="hidden text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3 px-1">Khác</h2>
+        <div id="notesContainer" class="masonry-grid"></div>
+      </section>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 text-center">
+        <div class="w-16 h-16 rounded-3xl bg-gray-100 flex items-center justify-center text-gray-300 mb-3">
+          <i data-lucide="sticky-note" class="w-8 h-8"></i>
+        </div>
+        <p id="emptyStateText" class="text-sm font-medium text-gray-400">Chưa có ghi chú nào</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== NOTE EDIT MODAL ==================== -->
+  <div id="editModal" class="fixed inset-0 z-40 bg-gray-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 hidden">
+    <div id="editModalCard" class="bg-white rounded-3xl shadow-2xl border border-gray-200/80 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <!-- Image / Drawing Preview -->
+      <div id="emMediaWrap" class="hidden relative bg-black/5 border-b border-black/5">
+        <img id="emImageEl" src="" class="w-full max-h-72 object-contain mx-auto" alt="Đính kèm" />
+        <div class="absolute top-3 right-3 flex items-center gap-1.5">
+          <button id="emEditDrawingBtn" data-tip="Sửa bản vẽ" class="hidden p-2 rounded-full bg-gray-900/75 text-white hover:bg-gray-900">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+          </button>
+          <button id="emRemoveMediaBtn" data-tip="Xóa ảnh" class="p-2 rounded-full bg-gray-900/75 text-white hover:bg-gray-900">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <input id="emTitle" type="text" placeholder="Tiêu đề"
+            class="w-full bg-transparent text-lg font-bold text-gray-900 placeholder-gray-400 focus:outline-none" />
+          <button id="emPinBtn" data-tip="Ghim" class="p-2 rounded-full hover:bg-black/5 text-gray-400 shrink-0">
+            <i data-lucide="pin" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <textarea id="emContent" rows="5" placeholder="Nội dung ghi chú..."
+          class="w-full bg-transparent text-sm text-gray-700 placeholder-gray-400 resize-none focus:outline-none leading-relaxed"></textarea>
+
+        <!-- Checklist -->
+        <div id="emChecklistWrap" class="hidden space-y-2">
+          <div id="emChecklistItems" class="space-y-1.5"></div>
+          <div class="flex items-center gap-2 pl-1 pt-1">
+            <i data-lucide="plus" class="w-4 h-4 text-gray-400"></i>
+            <input id="emNewCheckItem" type="text" placeholder="Thêm mục (Enter)..."
+              class="w-full bg-transparent text-sm text-gray-700 placeholder-gray-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div id="emBadges" class="flex flex-wrap items-center gap-1.5 pt-2"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-black/5 flex items-center justify-between bg-black/[0.015]">
+        <div class="flex items-center gap-0.5 flex-wrap">
+          <button type="button" data-em-action="color" data-tip="Màu nền" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="palette" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="reminder" data-tip="Nhắc nhở" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="bell-plus" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="collaborator" data-tip="Cộng tác" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="image" data-tip="Ảnh" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="image" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="draw" data-tip="Vẽ" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="brush" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="checklist" data-tip="Checklist" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="tag" data-tip="Nhãn" class="p-2 rounded-full hover:bg-black/5 text-gray-600">
+            <i data-lucide="tag" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-em-action="delete" data-tip="Xóa" class="p-2 rounded-full hover:bg-rose-50 text-rose-500">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button id="emCloseBtn" class="px-4 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWING CANVAS MODAL ==================== -->
+  <div id="drawingModal" class="fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden animate-pop flex flex-col">
+      <!-- Drawing Toolbar -->
+      <div class="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 bg-gray-50/70">
+        <div class="flex items-center gap-2">
+          <button id="drawCancelBtn" class="p-2 rounded-xl hover:bg-gray-200/70 text-gray-600" data-tip="Hủy">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <span class="text-sm font-bold text-gray-800">Bảng vẽ</span>
+        </div>
+
+        <!-- Colors -->
+        <div id="drawColors" class="flex items-center gap-1.5"></div>
+
+        <!-- Brush Sizes & Tools -->
+        <div class="flex items-center gap-1.5">
+          <div id="drawSizes" class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-gray-200"></div>
+          <button id="drawEraserBtn" data-tip="Tẩy" class="p-2 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+          </button>
+          <button id="drawClearBtn" data-tip="Xóa hết" class="p-2 rounded-xl border border-gray-200 bg-white text-rose-500 hover:bg-rose-50 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button id="drawSaveBtn" class="px-4 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold transition">
+          Chèn bản vẽ
+        </button>
+      </div>
+
+      <div class="bg-white relative flex items-center justify-center p-2">
+        <canvas id="drawingCanvas" width="640" height="380" class="w-full h-[340px] sm:h-[380px] rounded-2xl border border-dashed border-gray-200 cursor-crosshair touch-none bg-white"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ACTIVITY LOG DRAWER ==================== -->
+  <div id="activityDrawer" class="fixed inset-0 z-50 bg-gray-900/30 backdrop-blur-[1px] flex justify-end hidden">
+    <div class="w-full max-w-sm bg-white h-full shadow-2xl border-l border-gray-100 flex flex-col animate-drawer">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-amber-500"></i>
+          <h3 class="text-sm font-bold text-gray-900">Nhật ký hoạt động</h3>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="clearLogBtn" data-tip="Xóa nhật ký" class="p-2 rounded-xl hover:bg-gray-100 text-gray-400 hover:text-rose-500">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button id="closeActivityBtn" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div id="activityList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING POPOVER (Color / Reminder / Collab / Tag) ==================== -->
+  <div id="floatingPopover" class="fixed z-50 bg-white rounded-2xl shadow-xl border border-gray-200/90 p-3.5 w-64 hidden animate-pop"></div>
+
+  <!-- ==================== HIDDEN FILE INPUT ==================== -->
+  <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
   <script>
-    const STORAGE_KEY = "canteen_menu_v1";
-    let uploadedBase64 = "";
-
-    // Generate clean SVG data-URI food illustrations so default items always have crisp offline images
-    function makeFoodIllustration(label, bg1, bg2, accent) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
-        <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="${bg1}"/>
-            <stop offset="100%" stop-color="${bg2}"/>
-          </linearGradient>
-        </defs>
-        <rect width="480" height="320" fill="url(#g)"/>
-        <circle cx="240" cy="150" r="88" fill="#ffffff" stroke="${accent}" stroke-width="8"/>
-        <circle cx="240" cy="150" r="68" fill="${bg1}" opacity="0.55"/>
-        <text x="240" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="${accent}" text-anchor="middle">${label}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
-
-    const SAMPLE_DISHES = [
-      {
-        id: "d-1",
-        name: "Cơm Tấm Sườn Bì Chả",
-        price: 35000,
-        tag: "Món chính",
-        image: makeFoodIllustration("CƠM TẤM", "#fde2e4", "#fad2e1", "#c9184a")
-      },
-      {
-        id: "d-2",
-        name: "Phở Bò Tái Nạm",
-        price: 40000,
-        tag: "Món nước",
-        image: makeFoodIllustration("PHỞ BÒ", "#fff1e6", "#ffd7ba", "#d94e1f")
-      },
-      {
-        id: "d-3",
-        name: "Bún Chả Hà Nội",
-        price: 35000,
-        tag: "Đặc sản",
-        image: makeFoodIllustration("BÚN CHẢ", "#e2ece9", "#bee1e6", "#2d6a4f")
-      },
-      {
-        id: "d-4",
-        name: "Bánh Mì Thịt Nướng",
-        price: 20000,
-        tag: "Ăn nhanh",
-        image: makeFoodIllustration("BÁNH MÌ", "#faedcd", "#fefae0", "#bc6c25")
-      },
-      {
-        id: "d-5",
-        name: "Cơm Gà Xối Mỡ",
-        price: 38000,
-        tag: "Bán chạy",
-        image: makeFoodIllustration("CƠM GÀ", "#eae4e9", "#dfe7fd", "#5e548e")
-      },
-      {
-        id: "d-6",
-        name: "Trà Đào Cam Sả",
-        price: 15000,
-        tag: "Đồ uống",
-        image: makeFoodIllustration("TRÀ ĐÀO", "#d8f3dc", "#b7e4c7", "#1b4332")
-      }
+    /* ==========================================================================
+       1. CONSTANTS & PALETTES
+       ========================================================================== */
+    const NOTE_COLORS = [
+      { id: 'white',  name: 'Mặc định', hex: '#FFFFFF', border: '#E5E7EB' },
+      { id: 'coral',  name: 'San hô',   hex: '#FEE2E2', border: '#FECACA' },
+      { id: 'peach',  name: 'Cam đào',  hex: '#FFEDD5', border: '#FED7AA' },
+      { id: 'cream',  name: 'Vàng kem', hex: '#FEF3C7', border: '#FDE68A' },
+      { id: 'mint',   name: 'Bạc hà',   hex: '#DCFCE7', border: '#BBF7D0' },
+      { id: 'teal',   name: 'Ngọc bích',hex: '#CCFBF1', border: '#99F6E4' },
+      { id: 'sky',    name: 'Xanh trời',hex: '#E0F2FE', border: '#BAE6FD' },
+      { id: 'lav',    name: 'Oải hương',hex: '#F3E8FF', border: '#E9D5FF' }
     ];
 
-    let dishes = loadDishes();
+    const DRAW_COLORS = ['#111827', '#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+    const DRAW_SIZES = [2, 5, 10, 18];
+    const AVATAR_COLORS = ['#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#EF4444', '#06B6D4'];
 
-    function loadDishes() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    /* ==========================================================================
+       2. SOUND & NOTIFICATION SERVICE
+       ========================================================================== */
+    const SoundService = {
+      playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.001, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.11 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.48);
+          });
+        } catch (e) {}
+      }
+    };
+
+    /* ==========================================================================
+       3. STORAGE & IMAGE COMPRESSION SERVICE
+       ========================================================================== */
+    const StorageService = {
+      USERS_KEY: 'kn_users_v1',
+      CURRENT_KEY: 'kn_current_user_v1',
+
+      getUsers() {
+        try { return JSON.parse(localStorage.getItem(this.USERS_KEY)) || []; }
+        catch { return []; }
+      },
+      saveUsers(users) {
+        localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+      },
+      getCurrentUser() {
+        try { return JSON.parse(localStorage.getItem(this.CURRENT_KEY)); }
+        catch { return null; }
+      },
+      setCurrentUser(user) {
+        if (user) localStorage.setItem(this.CURRENT_KEY, JSON.stringify(user));
+        else localStorage.removeItem(this.CURRENT_KEY);
+      },
+      getUserData(userId) {
+        const key = `kn_data_${userId}`;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key));
+          if (parsed) return parsed;
+        } catch {}
+        return {
+          notes: [
+            {
+              id: 'welcome-1',
+              title: 'Chào mừng đến với KeepNotes ✨',
+              content: 'Ghim ghi chú quan trọng lên đầu, đổi màu nền pastel, vẽ tay trực tiếp hoặc đặt hẹn giờ nhắc nhở.',
+              isChecklist: false,
+              checklist: [],
+              color: 'cream',
+              pinned: true,
+              trashed: false,
+              image: null,
+              isDrawing: false,
+              reminder: null,
+              notified: false,
+              collaborators: ['AN'],
+              tags: ['Cá nhân'],
+              updatedAt: Date.now()
+            },
+            {
+              id: 'welcome-2',
+              title: 'Việc cần làm hôm nay',
+              content: '',
+              isChecklist: true,
+              checklist: [
+                { id: 'c1', text: 'Họp đồng bộ dự án lúc 10:00', done: true },
+                { id: 'c2', text: 'Phác thảo giao diện trang chủ', done: false },
+                { id: 'c3', text: 'Gửi báo cáo tiến độ', done: false }
+              ],
+              color: 'sky',
+              pinned: false,
+              trashed: false,
+              image: null,
+              isDrawing: false,
+              reminder: null,
+              notified: false,
+              collaborators: ['MI', 'HA'],
+              tags: ['Công việc'],
+              updatedAt: Date.now() - 10000
+            }
+          ],
+          tags: ['Công việc', 'Cá nhân', 'Ý tưởng'],
+          logs: [
+            { id: 'l1', time: this.formatTime(new Date()), text: 'Khởi tạo không gian làm việc' }
+          ]
+        };
+      },
+      saveUserData(userId, data) {
+        const key = `kn_data_${userId}`;
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+          this.updateUsageIndicator();
+          return true;
+        } catch (err) {
+          UI.toast('Bộ nhớ trình duyệt gần đầy! Hãy xóa bớt ảnh cũ.', 'error');
+          return false;
         }
-      } catch (e) {
-        console.error(e);
-      }
-      saveDishes(SAMPLE_DISHES);
-      return [...SAMPLE_DISHES];
-    }
-
-    function saveDishes(list = dishes) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    function resetSampleMenu() {
-      if (confirm("Khôi phục thực đơn mẫu gồm 6 món ban đầu?")) {
-        dishes = [...SAMPLE_DISHES];
-        saveDishes();
-        cancelEdit();
-        renderMenu();
-      }
-    }
-
-    function formatVND(amount) {
-      return Number(amount).toLocaleString("vi-VN") + " đ";
-    }
-
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        uploadedBase64 = e.target.result;
-        document.getElementById("dishImageUrl").value = "";
-        updatePreview(uploadedBase64);
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleUrlPreview() {
-      const url = document.getElementById("dishImageUrl").value.trim();
-      if (url) {
-        uploadedBase64 = "";
-        updatePreview(url);
-      } else if (!uploadedBase64) {
-        document.getElementById("imgPreviewBox").innerHTML = "<span>Xem trước hình ảnh món ăn</span>";
-      }
-    }
-
-    function updatePreview(src) {
-      const box = document.getElementById("imgPreviewBox");
-      box.innerHTML = `<img src="${src}" alt="Preview" onerror="this.parentElement.innerHTML='<span>Không tải được ảnh xem trước</span>'" />`;
-    }
-
-    document.getElementById("dishForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const editId = document.getElementById("editDishId").value;
-      const name = document.getElementById("dishName").value.trim();
-      const price = parseInt(document.getElementById("dishPrice").value, 10);
-      const tag = document.getElementById("dishTag").value.trim() || "Món ngon";
-      const urlInput = document.getElementById("dishImageUrl").value.trim();
-
-      if (!name || isNaN(price) || price <= 0) return;
-
-      let finalImg = uploadedBase64 || urlInput;
-      if (!finalImg) {
-        const shortLabel = name.split(" ").slice(0, 2).join(" ").toUpperCase();
-        finalImg = makeFoodIllustration(shortLabel, "#fff1e6", "#fde2e4", "#d94e1f");
-      }
-
-      if (editId) {
-        const idx = dishes.findIndex(d => d.id === editId);
-        if (idx !== -1) {
-          dishes[idx] = { ...dishes[idx], name, price, tag, image: finalImg };
+      },
+      updateUsageIndicator() {
+        let total = 0;
+        for (let k in localStorage) {
+          if (localStorage.hasOwnProperty(k)) total += (localStorage[k].length * 2);
         }
-      } else {
-        dishes.push({
-          id: "d-" + Date.now(),
-          name,
-          price,
-          tag,
-          image: finalImg
+        const pct = Math.min(100, Math.round((total / (5 * 1024 * 1024)) * 100));
+        const el = document.getElementById('storageUsageText');
+        if (el) el.textContent = `${pct}%`;
+      },
+      compressImage(dataUrl, maxWidth = 800, quality = 0.72, forcePng = false) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!forcePng) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(forcePng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
         });
+      },
+      formatTime(date) {
+        return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       }
+    };
 
-      saveDishes();
-      cancelEdit();
-      renderMenu();
-    });
+    /* ==========================================================================
+       4. APPLICATION STATE & STORE
+       ========================================================================== */
+    const Store = {
+      user: null,
+      data: { notes: [], tags: [], logs: [] },
+      filter: { nav: 'all', tag: null, search: '' },
+      viewMode: 'grid', // 'grid' | 'list'
+      sidebarCollapsed: false,
 
-    function startEdit(id) {
-      const dish = dishes.find(d => d.id === id);
-      if (!dish) return;
+      // Quick Composer transient state
+      qc: {
+        expanded: false,
+        title: '',
+        content: '',
+        isChecklist: false,
+        checklist: [],
+        color: 'white',
+        pinned: false,
+        image: null,
+        isDrawing: false,
+        reminder: null,
+        collaborators: [],
+        tags: []
+      },
 
-      document.getElementById("editDishId").value = dish.id;
-      document.getElementById("dishName").value = dish.name;
-      document.getElementById("dishPrice").value = dish.price;
-      document.getElementById("dishTag").value = dish.tag || "Món ngon";
-      document.getElementById("dishImageFile").value = "";
+      // Active Edit Modal state
+      editingNoteId: null,
+      // Context for image/drawing target: 'qc' | 'edit'
+      mediaTarget: 'qc',
 
-      if (dish.image.startsWith("data:")) {
-        uploadedBase64 = dish.image;
-        document.getElementById("dishImageUrl").value = "";
-      } else {
-        uploadedBase64 = "";
-        document.getElementById("dishImageUrl").value = dish.image;
+      init() {
+        this.user = StorageService.getCurrentUser();
+        if (this.user) {
+          this.data = StorageService.getUserData(this.user.id);
+        }
+      },
+
+      persist() {
+        if (!this.user) return;
+        StorageService.saveUserData(this.user.id, this.data);
+      },
+
+      addLog(message) {
+        if (!this.user) return;
+        const entry = {
+          id: 'log_' + Date.now() + Math.random().toString(36).slice(2, 6),
+          time: StorageService.formatTime(new Date()),
+          text: message
+        };
+        this.data.logs.unshift(entry);
+        if (this.data.logs.length > 80) this.data.logs.pop();
+        this.persist();
+        document.getElementById('activityBadge')?.classList.remove('hidden');
+        UI.renderActivityLog();
+      },
+
+      createNote(payload) {
+        const note = {
+          id: 'note_' + Date.now() + Math.random().toString(36).slice(2, 6),
+          title: payload.title.trim(),
+          content: payload.content.trim(),
+          isChecklist: payload.isChecklist,
+          checklist: payload.checklist.filter(i => i.text.trim() !== ''),
+          color: payload.color || 'white',
+          pinned: !!payload.pinned,
+          trashed: false,
+          image: payload.image || null,
+          isDrawing: !!payload.isDrawing,
+          reminder: payload.reminder || null,
+          notified: false,
+          collaborators: [...(payload.collaborators || [])],
+          tags: [...(payload.tags || [])],
+          updatedAt: Date.now()
+        };
+        this.data.notes.unshift(note);
+        const label = note.title || (note.isChecklist ? 'Danh sách công việc' : 'Ghi chú mới');
+        this.addLog(`Đã tạo ghi chú "${label}"`);
+        if (note.isDrawing) this.addLog(`Đã thêm bản vẽ vào "${label}"`);
+        if (note.reminder) this.addLog(`Đã hẹn giờ nhắc nhở cho "${label}"`);
+        this.persist();
+        return note;
+      },
+
+      updateNote(id, changes, logMsg = null) {
+        const idx = this.data.notes.findIndex(n => n.id === id);
+        if (idx === -1) return;
+        const old = this.data.notes[idx];
+        const updated = { ...old, ...changes, updatedAt: Date.now() };
+        if (changes.reminder && changes.reminder !== old.reminder) {
+          updated.notified = false;
+        }
+        this.data.notes[idx] = updated;
+        if (logMsg) this.addLog(logMsg);
+        this.persist();
+      },
+
+      togglePin(id) {
+        const note = this.data.notes.find(n => n.id === id);
+        if (!note) return;
+        const nextPin = !note.pinned;
+        const label = note.title || 'Ghi chú không tiêu đề';
+        this.updateNote(id, { pinned: nextPin, trashed: false }, `${nextPin ? 'Đã ghim' : 'Đã bỏ ghim'} ghi chú "${label}"`);
+      },
+
+      trashNote(id) {
+        const note = this.data.notes.find(n => n.id === id);
+        if (!note) return;
+        const label = note.title || 'Ghi chú';
+        this.updateNote(id, { trashed: true, pinned: false }, `Đã chuyển "${label}" vào thùng rác`);
+      },
+
+      restoreNote(id) {
+        const note = this.data.notes.find(n => n.id === id);
+        if (!note) return;
+        const label = note.title || 'Ghi chú';
+        this.updateNote(id, { trashed: false }, `Đã khôi phục "${label}"`);
+      },
+
+      deletePermanent(id) {
+        const note = this.data.notes.find(n => n.id === id);
+        const label = note?.title || 'Ghi chú';
+        this.data.notes = this.data.notes.filter(n => n.id !== id);
+        this.addLog(`Đã xóa vĩnh viễn "${label}"`);
+        this.persist();
+      },
+
+      emptyTrash() {
+        this.data.notes = this.data.notes.filter(n => !n.trashed);
+        this.addLog('Đã dọn sạch thùng rác');
+        this.persist();
+      },
+
+      addTag(tagName) {
+        const clean = tagName.trim();
+        if (!clean || this.data.tags.includes(clean)) return false;
+        this.data.tags.push(clean);
+        this.addLog(`Đã tạo nhãn #${clean}`);
+        this.persist();
+        return true;
+      },
+
+      deleteTag(tagName) {
+        this.data.tags = this.data.tags.filter(t => t !== tagName);
+        this.data.notes.forEach(n => {
+          n.tags = n.tags.filter(t => t !== tagName);
+        });
+        if (this.filter.tag === tagName) {
+          this.filter.tag = null;
+          this.filter.nav = 'all';
+        }
+        this.addLog(`Đã xóa nhãn #${tagName}`);
+        this.persist();
       }
-      updatePreview(dish.image);
+    };
 
-      document.getElementById("formHeading").textContent = "Chỉnh Sửa Món";
-      const badge = document.getElementById("modeBadge");
-      badge.textContent = "Đang sửa";
-      badge.classList.add("editing");
-      document.getElementById("submitBtn").textContent = "Lưu thay đổi";
-      document.getElementById("cancelEditBtn").style.display = "inline-flex";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    /* ==========================================================================
+       5. AUTHENTICATION MODULE
+       ========================================================================== */
+    const AuthModule = {
+      mode: 'login', // 'login' | 'register'
 
-    function cancelEdit() {
-      document.getElementById("dishForm").reset();
-      document.getElementById("editDishId").value = "";
-      document.getElementById("dishTag").value = "Món ngon";
-      uploadedBase64 = "";
-      document.getElementById("imgPreviewBox").innerHTML = "<span>Xem trước hình ảnh món ăn</span>";
+      init() {
+        const modal = document.getElementById('authModal');
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const form = document.getElementById('authForm');
 
-      document.getElementById("formHeading").textContent = "Thêm Món Mới";
-      const badge = document.getElementById("modeBadge");
-      badge.textContent = "Chế độ thêm";
-      badge.classList.remove("editing");
-      document.getElementById("submitBtn").textContent = "+ Thêm vào thực đơn";
-      document.getElementById("cancelEditBtn").style.display = "none";
-    }
+        tabLogin.onclick = () => this.switchMode('login');
+        tabRegister.onclick = () => this.switchMode('register');
 
-    function deleteDish(id) {
-      if (!confirm("Bạn có chắc muốn xóa món này khỏi thực đơn?")) return;
-      dishes = dishes.filter(d => d.id !== id);
-      saveDishes();
-      if (document.getElementById("editDishId").value === id) {
-        cancelEdit();
+        document.getElementById('closeAuthBtn').onclick = () => {
+          if (Store.user) modal.classList.add('hidden');
+        };
+
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          this.handleSubmit();
+        };
+
+        if (!Store.user) {
+          this.openModal(false);
+        } else {
+          this.updateUserHeader();
+        }
+      },
+
+      switchMode(mode) {
+        this.mode = mode;
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const nameWrap = document.getElementById('nameFieldWrap');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        document.getElementById('authError').classList.add('hidden');
+
+        if (mode === 'login') {
+          tabLogin.className = 'py-2 rounded-lg bg-white text-gray-900 shadow-sm transition';
+          tabRegister.className = 'py-2 rounded-lg text-gray-500 hover:text-gray-800 transition';
+          nameWrap.classList.add('hidden');
+          submitBtn.textContent = 'Đăng nhập';
+        } else {
+          tabRegister.className = 'py-2 rounded-lg bg-white text-gray-900 shadow-sm transition';
+          tabLogin.className = 'py-2 rounded-lg text-gray-500 hover:text-gray-800 transition';
+          nameWrap.classList.remove('hidden');
+          submitBtn.textContent = 'Tạo tài khoản';
+        }
+      },
+
+      handleSubmit() {
+        const name = document.getElementById('authName').value.trim();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const password = document.getElementById('authPassword').value;
+        const errEl = document.getElementById('authError');
+        const users = StorageService.getUsers();
+
+        if (this.mode === 'register') {
+          if (!name) {
+            errEl.textContent = 'Vui lòng nhập tên hiển thị.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (users.some(u => u.email === email)) {
+            errEl.textContent = 'Email này đã được đăng ký.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const newUser = {
+            id: 'u_' + Date.now(),
+            name,
+            email,
+            password
+          };
+          users.push(newUser);
+          StorageService.saveUsers(users);
+          this.loginUser(newUser);
+        } else {
+          const found = users.find(u => u.email === email && u.password === password);
+          if (!found) {
+            errEl.textContent = 'Email hoặc mật khẩu không đúng.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          this.loginUser(found);
+        }
+      },
+
+      loginUser(user) {
+        StorageService.setCurrentUser(user);
+        Store.user = user;
+        Store.data = StorageService.getUserData(user.id);
+        Store.filter = { nav: 'all', tag: null, search: '' };
+        document.getElementById('authModal').classList.add('hidden');
+        document.getElementById('authForm').reset();
+        this.updateUserHeader();
+        UI.renderAll();
+        UI.toast(`Xin chào, ${user.name}!`);
+      },
+
+      logout() {
+        StorageService.setCurrentUser(null);
+        Store.user = null;
+        document.getElementById('userDropdown').classList.add('hidden');
+        this.openModal(false);
+      },
+
+      openModal(allowClose = true) {
+        const modal = document.getElementById('authModal');
+        const closeBtn = document.getElementById('closeAuthBtn');
+        closeBtn.classList.toggle('hidden', !allowClose);
+        this.renderSavedAccounts();
+        modal.classList.remove('hidden');
+      },
+
+      renderSavedAccounts() {
+        const users = StorageService.getUsers();
+        const wrap = document.getElementById('savedAccountsWrap');
+        const list = document.getElementById('savedAccountsList');
+        if (users.length === 0) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        list.innerHTML = users.map(u => {
+          const initials = UI.getInitials(u.name);
+          const active = Store.user && Store.user.id === u.id;
+          return `
+            <button type="button" data-switch-uid="${u.id}"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-gray-50 border ${active ? 'border-amber-300 bg-amber-50/40' : 'border-gray-100'} text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-7 h-7 rounded-full bg-gray-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${initials}</div>
+                <div class="truncate">
+                  <p class="text-xs font-semibold text-gray-800 truncate">${UI.escapeHtml(u.name)}</p>
+                  <p class="text-[11px] text-gray-400 truncate">${UI.escapeHtml(u.email)}</p>
+                </div>
+              </div>
+              ${active ? '<span class="text-[10px] font-semibold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Đang dùng</span>' : '<i data-lucide="arrow-right" class="w-3.5 h-3.5 text-gray-400"></i>'}
+            </button>
+          `;
+        }).join('');
+        lucide.createIcons();
+        list.querySelectorAll('[data-switch-uid]').forEach(btn => {
+          btn.onclick = () => {
+            const target = users.find(u => u.id === btn.dataset.switchUid);
+            if (target) this.loginUser(target);
+          };
+        });
+      },
+
+      updateUserHeader() {
+        if (!Store.user) return;
+        const initials = UI.getInitials(Store.user.name);
+        document.getElementById('userAvatar').textContent = initials;
+        document.getElementById('userNameLabel').textContent = Store.user.name;
+        document.getElementById('dropdownUserName').textContent = Store.user.name;
+        document.getElementById('dropdownUserEmail').textContent = Store.user.email;
       }
-      renderMenu();
-    }
+    };
 
-    function getSortedDishes() {
-      const sortMode = document.getElementById("sortSelect").value;
-      const list = [...dishes];
-      if (sortMode === "PRICE_ASC") {
-        list.sort((a, b) => a.price - b.price);
-      } else if (sortMode === "PRICE_DESC") {
-        list.sort((a, b) => b.price - a.price);
+    /* ==========================================================================
+       6. DRAWING CANVAS MODULE
+       ========================================================================== */
+    const DrawingModule = {
+      canvas: null,
+      ctx: null,
+      drawing: false,
+      color: '#111827',
+      size: 5,
+      isEraser: false,
+
+      init() {
+        this.canvas = document.getElementById('drawingCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.renderControls();
+
+        const getPos = (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          return {
+            x: (clientX - rect.left) * (this.canvas.width / rect.width),
+            y: (clientY - rect.top) * (this.canvas.height / rect.height)
+          };
+        };
+
+        const start = (e) => {
+          e.preventDefault();
+          this.drawing = true;
+          const pos = getPos(e);
+          this.ctx.beginPath();
+          this.ctx.moveTo(pos.x, pos.y);
+        };
+
+        const move = (e) => {
+          if (!this.drawing) return;
+          e.preventDefault();
+          const pos = getPos(e);
+          this.ctx.lineCap = 'round';
+          this.ctx.lineJoin = 'round';
+          this.ctx.lineWidth = this.isEraser ? this.size * 2.5 : this.size;
+          this.ctx.strokeStyle = this.isEraser ? '#FFFFFF' : this.color;
+          this.ctx.lineTo(pos.x, pos.y);
+          this.ctx.stroke();
+        };
+
+        const end = () => { this.drawing = false; };
+
+        this.canvas.addEventListener('mousedown', start);
+        this.canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+
+        this.canvas.addEventListener('touchstart', start, { passive: false });
+        this.canvas.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+
+        document.getElementById('drawEraserBtn').onclick = () => {
+          this.isEraser = !this.isEraser;
+          this.renderControls();
+        };
+
+        document.getElementById('drawClearBtn').onclick = () => this.clear();
+        document.getElementById('drawCancelBtn').onclick = () => {
+          document.getElementById('drawingModal').classList.add('hidden');
+        };
+        document.getElementById('drawSaveBtn').onclick = async () => {
+          const rawUrl = this.canvas.toDataURL('image/png');
+          const compressed = await StorageService.compressImage(rawUrl, 760, 0.85, true);
+          UI.applyMediaToTarget(compressed, true);
+          document.getElementById('drawingModal').classList.add('hidden');
+        };
+      },
+
+      clear() {
+        this.ctx.fillStyle = '#FFFFFF';
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      },
+
+      open(existingDataUrl = null) {
+        this.isEraser = false;
+        this.renderControls();
+        this.clear();
+        if (existingDataUrl) {
+          const img = new Image();
+          img.onload = () => {
+            this.ctx.drawImage(img, 0, 0, this.canvas.width, this.canvas.height);
+          };
+          img.src = existingDataUrl;
+        }
+        document.getElementById('drawingModal').classList.remove('hidden');
+      },
+
+      renderControls() {
+        const colorsEl = document.getElementById('drawColors');
+        colorsEl.innerHTML = DRAW_COLORS.map(c => `
+          <button type="button" data-dcolor="${c}"
+            class="w-6 h-6 rounded-full border-2 transition ${!this.isEraser && this.color === c ? 'scale-110 border-amber-400 ring-2 ring-amber-200' : 'border-white shadow-sm'}"
+            style="background:${c}"></button>
+        `).join('');
+        colorsEl.querySelectorAll('[data-dcolor]').forEach(btn => {
+          btn.onclick = () => {
+            this.color = btn.dataset.dcolor;
+            this.isEraser = false;
+            this.renderControls();
+          };
+        });
+
+        const sizesEl = document.getElementById('drawSizes');
+        sizesEl.innerHTML = DRAW_SIZES.map(s => `
+          <button type="button" data-dsize="${s}"
+            class="w-6 h-6 rounded-lg flex items-center justify-center ${this.size === s ? 'bg-gray-200' : 'hover:bg-gray-100'}">
+            <span class="rounded-full bg-gray-800 block" style="width:${Math.min(14, s + 2)}px;height:${Math.min(14, s + 2)}px"></span>
+          </button>
+        `).join('');
+        sizesEl.querySelectorAll('[data-dsize]').forEach(btn => {
+          btn.onclick = () => {
+            this.size = Number(btn.dataset.dsize);
+            this.renderControls();
+          };
+        });
+
+        const eraserBtn = document.getElementById('drawEraserBtn');
+        eraserBtn.className = `p-2 rounded-xl border transition ${this.isEraser ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-100'}`;
       }
-      return list;
-    }
+    };
 
-    function renderMenu() {
-      const grid = document.getElementById("menuGrid");
-      const list = getSortedDishes();
-      grid.innerHTML = "";
+    /* ==========================================================================
+       7. REMINDER SCHEDULER MODULE
+       ========================================================================== */
+    const ReminderModule = {
+      init() {
+        setInterval(() => this.check(), 4000);
+      },
 
-      if (list.length === 0) {
-        grid.innerHTML = '<div class="empty-msg">Thực đơn đang trống. Hãy thêm món mới ở bảng bên trái!</div>';
-        return;
+      requestPermission() {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+      },
+
+      check() {
+        if (!Store.user) return;
+        const now = Date.now();
+        let changed = false;
+
+        Store.data.notes.forEach(note => {
+          if (note.trashed || !note.reminder || note.notified) return;
+          const dueTime = new Date(note.reminder).getTime();
+          if (!isNaN(dueTime) && now >= dueTime) {
+            note.notified = true;
+            changed = true;
+            const title = note.title || 'Nhắc nhở ghi chú';
+            const body = note.isChecklist
+              ? `${note.checklist.length} mục công việc`
+              : (note.content.slice(0, 80) || 'Đã đến giờ hẹn!');
+
+            SoundService.playChime();
+            UI.toast(`⏰ ${title}: ${body}`, 'reminder');
+            Store.addLog(`Đến giờ nhắc nhở: "${title}"`);
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification(`KeepNotes • ${title}`, { body });
+            }
+          }
+        });
+
+        if (changed) {
+          Store.persist();
+          UI.renderNotes();
+        }
       }
+    };
 
-      list.forEach(dish => {
-        const card = document.createElement("article");
-        card.className = "dish-card";
-        card.innerHTML = `
-          <div class="dish-thumb">
-            <img src="${dish.image}" alt="${escapeHtml(dish.name)}" />
-            <span class="dish-tag">${escapeHtml(dish.tag || "Món ngon")}</span>
-          </div>
-          <div class="dish-body">
-            <div>
-              <div class="dish-name">${escapeHtml(dish.name)}</div>
-              <div class="dish-price">${formatVND(dish.price)}</div>
+    /* ==========================================================================
+       8. UI CONTROLLER & RENDERER
+       ========================================================================== */
+    const UI = {
+      init() {
+        this.bindGlobalEvents();
+        this.renderAll();
+        StorageService.updateUsageIndicator();
+      },
+
+      bindGlobalEvents() {
+        // Sidebar toggle
+        document.getElementById('toggleSidebarBtn').onclick = () => {
+          Store.sidebarCollapsed = !Store.sidebarCollapsed;
+          const sb = document.getElementById('sidebar');
+          sb.classList.toggle('w-60', !Store.sidebarCollapsed);
+          sb.classList.toggle('w-16', Store.sidebarCollapsed);
+          sb.querySelectorAll('.sidebar-label').forEach(el => {
+            el.classList.toggle('hidden', Store.sidebarCollapsed);
+          });
+        };
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.oninput = (e) => {
+          Store.filter.search = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !e.target.value);
+          this.renderNotes();
+        };
+        clearSearchBtn.onclick = () => {
+          searchInput.value = '';
+          Store.filter.search = '';
+          clearSearchBtn.classList.add('hidden');
+          this.renderNotes();
+        };
+
+        // Grid / List Toggle
+        document.getElementById('viewToggleBtn').onclick = () => {
+          Store.viewMode = Store.viewMode === 'grid' ? 'list' : 'grid';
+          const icon = document.getElementById('viewToggleIcon');
+          icon.setAttribute('data-lucide', Store.viewMode === 'grid' ? 'layout-list' : 'layout-grid');
+          lucide.createIcons();
+          this.renderNotes();
+        };
+
+        // Activity Drawer
+        document.getElementById('activityBtn').onclick = () => {
+          document.getElementById('activityBadge').classList.add('hidden');
+          this.renderActivityLog();
+          document.getElementById('activityDrawer').classList.remove('hidden');
+        };
+        document.getElementById('closeActivityBtn').onclick = () => {
+          document.getElementById('activityDrawer').classList.add('hidden');
+        };
+        document.getElementById('activityDrawer').onclick = (e) => {
+          if (e.target.id === 'activityDrawer') document.getElementById('activityDrawer').classList.add('hidden');
+        };
+        document.getElementById('clearLogBtn').onclick = () => {
+          Store.data.logs = [];
+          Store.persist();
+          this.renderActivityLog();
+        };
+
+        // User Dropdown
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userDropdown = document.getElementById('userDropdown');
+        userMenuBtn.onclick = (e) => {
+          e.stopPropagation();
+          userDropdown.classList.toggle('hidden');
+        };
+        document.getElementById('switchAccountBtn').onclick = () => {
+          userDropdown.classList.add('hidden');
+          AuthModule.openModal(true);
+        };
+        document.getElementById('logoutBtn').onclick = () => AuthModule.logout();
+
+        // Sidebar Navigation
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.onclick = () => {
+            Store.filter.nav = btn.dataset.nav;
+            Store.filter.tag = null;
+            this.renderSidebar();
+            this.renderNotes();
+          };
+        });
+
+        document.getElementById('resetFilterBtn').onclick = () => {
+          Store.filter.nav = 'all';
+          Store.filter.tag = null;
+          this.renderSidebar();
+          this.renderNotes();
+        };
+
+        document.getElementById('openTagManagerBtn').onclick = (e) => {
+          this.openTagCreatorPopover(e.currentTarget);
+        };
+
+        document.getElementById('emptyTrashBtn').onclick = () => Store.emptyTrash() || this.renderAll();
+
+        // Quick Composer Events
+        this.bindQuickComposer();
+        // Edit Modal Events
+        this.bindEditModal();
+
+        // Image File Input
+        document.getElementById('imageFileInput').onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const compressed = await StorageService.compressImage(ev.target.result, 850, 0.74, false);
+            this.applyMediaToTarget(compressed, false);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        };
+
+        // Outside click closes popover & dropdown
+        document.addEventListener('click', (e) => {
+          if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+          }
+          const pop = document.getElementById('floatingPopover');
+          if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('[data-qc-action],[data-em-action],[data-card-action],#openTagManagerBtn')) {
+            pop.classList.add('hidden');
+          }
+        });
+      },
+
+      /* -------------------- QUICK COMPOSER -------------------- */
+      bindQuickComposer() {
+        const collapsed = document.getElementById('qcCollapsed');
+        const expanded = document.getElementById('qcExpanded');
+
+        const expand = () => {
+          Store.qc.expanded = true;
+          collapsed.classList.add('hidden');
+          expanded.classList.remove('hidden');
+          this.renderQuickComposer();
+        };
+
+        collapsed.onclick = () => {
+          expand();
+          document.getElementById('qcContent').focus();
+        };
+
+        document.getElementById('qcQuickChecklistBtn').onclick = () => {
+          Store.qc.isChecklist = true;
+          expand();
+          document.getElementById('qcNewCheckItem').focus();
+        };
+
+        document.getElementById('qcQuickDrawBtn').onclick = () => {
+          Store.mediaTarget = 'qc';
+          expand();
+          DrawingModule.open();
+        };
+
+        document.getElementById('qcQuickImageBtn').onclick = () => {
+          Store.mediaTarget = 'qc';
+          expand();
+          document.getElementById('imageFileInput').click();
+        };
+
+        document.getElementById('qcPinBtn').onclick = () => {
+          Store.qc.pinned = !Store.qc.pinned;
+          this.renderQuickComposer();
+        };
+
+        document.getElementById('qcRemoveMediaBtn').onclick = () => {
+          Store.qc.image = null;
+          Store.qc.isDrawing = false;
+          this.renderQuickComposer();
+        };
+
+        document.getElementById('qcNewCheckItem').onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = e.target.value.trim();
+            if (!val) return;
+            Store.qc.checklist.push({ id: 'c_' + Date.now(), text: val, done: false });
+            e.target.value = '';
+            this.renderQuickComposer();
+          }
+        };
+
+        document.querySelectorAll('[data-qc-action]').forEach(btn => {
+          btn.onclick = (e) => {
+            const act = btn.dataset.qcAction;
+            Store.mediaTarget = 'qc';
+            if (act === 'image') document.getElementById('imageFileInput').click();
+            else if (act === 'draw') DrawingModule.open(Store.qc.isDrawing ? Store.qc.image : null);
+            else if (act === 'checklist') {
+              Store.qc.isChecklist = !Store.qc.isChecklist;
+              if (Store.qc.isChecklist && Store.qc.content.trim() && Store.qc.checklist.length === 0) {
+                Store.qc.checklist = Store.qc.content.split('\n').filter(Boolean).map((t, idx) => ({ id: 'c' + idx, text: t, done: false }));
+              }
+              this.renderQuickComposer();
+            }
+            else if (act === 'color') this.openColorPopover(btn, 'qc');
+            else if (act === 'reminder') this.openReminderPopover(btn, 'qc');
+            else if (act === 'collaborator') this.openCollaboratorPopover(btn, 'qc');
+            else if (act === 'tag') this.openTagPopover(btn, 'qc');
+          };
+        });
+
+        document.getElementById('qcSaveBtn').onclick = () => {
+          const title = document.getElementById('qcTitle').value;
+          const content = document.getElementById('qcContent').value;
+          const pendingCheck = document.getElementById('qcNewCheckItem').value.trim();
+          if (pendingCheck) {
+            Store.qc.checklist.push({ id: 'c_' + Date.now(), text: pendingCheck, done: false });
+          }
+
+          const hasData = title.trim() || content.trim() || Store.qc.checklist.length > 0 || Store.qc.image;
+          if (hasData) {
+            Store.createNote({
+              ...Store.qc,
+              title,
+              content
+            });
+          }
+          this.resetQuickComposer();
+          this.renderAll();
+        };
+      },
+
+      resetQuickComposer() {
+        Store.qc = {
+          expanded: false,
+          title: '',
+          content: '',
+          isChecklist: false,
+          checklist: [],
+          color: 'white',
+          pinned: false,
+          image: null,
+          isDrawing: false,
+          reminder: null,
+          collaborators: [],
+          tags: []
+        };
+        document.getElementById('qcTitle').value = '';
+        document.getElementById('qcContent').value = '';
+        document.getElementById('qcNewCheckItem').value = '';
+        document.getElementById('qcExpanded').classList.add('hidden');
+        document.getElementById('qcCollapsed').classList.remove('hidden');
+        this.renderQuickComposer();
+      },
+
+      renderQuickComposer() {
+        const box = document.getElementById('quickComposer');
+        const cObj = NOTE_COLORS.find(c => c.id === Store.qc.color) || NOTE_COLORS[0];
+        box.style.backgroundColor = cObj.hex;
+        box.style.borderColor = cObj.border;
+
+        const pinBtn = document.getElementById('qcPinBtn');
+        pinBtn.classList.toggle('text-amber-600', Store.qc.pinned);
+        pinBtn.classList.toggle('bg-amber-100/70', Store.qc.pinned);
+
+        const mediaWrap = document.getElementById('qcMediaPreview');
+        if (Store.qc.image) {
+          mediaWrap.classList.remove('hidden');
+          document.getElementById('qcImageEl').src = Store.qc.image;
+        } else {
+          mediaWrap.classList.add('hidden');
+        }
+
+        const textEl = document.getElementById('qcContent');
+        const checkWrap = document.getElementById('qcChecklistWrap');
+        if (Store.qc.isChecklist) {
+          textEl.classList.add('hidden');
+          checkWrap.classList.remove('hidden');
+          const listEl = document.getElementById('qcChecklistItems');
+          listEl.innerHTML = Store.qc.checklist.map((item, idx) => `
+            <div class="flex items-center gap-2 group">
+              <input type="checkbox" ${item.done ? 'checked' : ''} data-qcc-toggle="${idx}" class="rounded text-amber-500 focus:ring-0 cursor-pointer" />
+              <span class="text-sm flex-1 ${item.done ? 'line-through text-gray-400' : 'text-gray-700'}">${this.escapeHtml(item.text)}</span>
+              <button type="button" data-qcc-del="${idx}" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-rose-500">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <div class="dish-actions">
-              <button class="btn btn-edit" onclick="startEdit('${dish.id}')">Sửa</button>
-              <button class="btn btn-delete" onclick="deleteDish('${dish.id}')">Xóa</button>
+          `).join('');
+          listEl.querySelectorAll('[data-qcc-toggle]').forEach(cb => {
+            cb.onchange = () => {
+              Store.qc.checklist[cb.dataset.qccToggle].done = cb.checked;
+              this.renderQuickComposer();
+            };
+          });
+          listEl.querySelectorAll('[data-qcc-del]').forEach(b => {
+            b.onclick = () => {
+              Store.qc.checklist.splice(b.dataset.qccDel, 1);
+              this.renderQuickComposer();
+            };
+          });
+        } else {
+          textEl.classList.remove('hidden');
+          checkWrap.classList.add('hidden');
+        }
+
+        document.getElementById('qcBadges').innerHTML = this.buildMetaBadgesHtml(Store.qc, 'qc');
+        this.bindBadgeRemoval(document.getElementById('qcBadges'), 'qc');
+        lucide.createIcons();
+      },
+
+      /* -------------------- EDIT MODAL -------------------- */
+      bindEditModal() {
+        const modal = document.getElementById('editModal');
+        const closeAndSave = () => {
+          if (!Store.editingNoteId) return;
+          const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+          if (note) {
+            const pending = document.getElementById('emNewCheckItem').value.trim();
+            if (pending) {
+              note.checklist.push({ id: 'c_' + Date.now(), text: pending, done: false });
+              document.getElementById('emNewCheckItem').value = '';
+            }
+            Store.updateNote(note.id, {
+              title: document.getElementById('emTitle').value,
+              content: document.getElementById('emContent').value,
+              checklist: note.checklist
+            });
+          }
+          Store.editingNoteId = null;
+          modal.classList.add('hidden');
+          this.renderAll();
+        };
+
+        document.getElementById('emCloseBtn').onclick = closeAndSave;
+        modal.onclick = (e) => { if (e.target === modal) closeAndSave(); };
+
+        document.getElementById('emPinBtn').onclick = () => {
+          if (!Store.editingNoteId) return;
+          Store.togglePin(Store.editingNoteId);
+          this.renderEditModal();
+        };
+
+        document.getElementById('emRemoveMediaBtn').onclick = () => {
+          if (!Store.editingNoteId) return;
+          Store.updateNote(Store.editingNoteId, { image: null, isDrawing: false }, 'Đã xóa hình ảnh đính kèm');
+          this.renderEditModal();
+        };
+
+        document.getElementById('emEditDrawingBtn').onclick = () => {
+          const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+          if (!note) return;
+          Store.mediaTarget = 'edit';
+          DrawingModule.open(note.image);
+        };
+
+        document.getElementById('emNewCheckItem').onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const val = e.target.value.trim();
+            const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+            if (!val || !note) return;
+            note.checklist.push({ id: 'c_' + Date.now(), text: val, done: false });
+            e.target.value = '';
+            Store.persist();
+            this.renderEditModal();
+          }
+        };
+
+        document.querySelectorAll('[data-em-action]').forEach(btn => {
+          btn.onclick = () => {
+            const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+            if (!note) return;
+            const act = btn.dataset.emAction;
+            Store.mediaTarget = 'edit';
+            if (act === 'image') document.getElementById('imageFileInput').click();
+            else if (act === 'draw') DrawingModule.open(note.isDrawing ? note.image : null);
+            else if (act === 'checklist') {
+              const nextMode = !note.isChecklist;
+              let list = note.checklist;
+              if (nextMode && note.content.trim() && list.length === 0) {
+                list = note.content.split('\n').filter(Boolean).map((t, i) => ({ id: 'c' + i, text: t, done: false }));
+              }
+              Store.updateNote(note.id, { isChecklist: nextMode, checklist: list });
+              this.renderEditModal();
+            }
+            else if (act === 'color') this.openColorPopover(btn, note.id);
+            else if (act === 'reminder') this.openReminderPopover(btn, note.id);
+            else if (act === 'collaborator') this.openCollaboratorPopover(btn, note.id);
+            else if (act === 'tag') this.openTagPopover(btn, note.id);
+            else if (act === 'delete') {
+              Store.trashNote(note.id);
+              Store.editingNoteId = null;
+              modal.classList.add('hidden');
+              this.renderAll();
+            }
+          };
+        });
+      },
+
+      openEditModal(noteId) {
+        const note = Store.data.notes.find(n => n.id === noteId);
+        if (!note || note.trashed) return;
+        Store.editingNoteId = noteId;
+        document.getElementById('emTitle').value = note.title;
+        document.getElementById('emContent').value = note.content;
+        this.renderEditModal();
+        document.getElementById('editModal').classList.remove('hidden');
+      },
+
+      renderEditModal() {
+        const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+        if (!note) return;
+        const card = document.getElementById('editModalCard');
+        const cObj = NOTE_COLORS.find(c => c.id === note.color) || NOTE_COLORS[0];
+        card.style.backgroundColor = cObj.hex;
+
+        const pinBtn = document.getElementById('emPinBtn');
+        pinBtn.classList.toggle('text-amber-600', note.pinned);
+        pinBtn.classList.toggle('bg-amber-100/70', note.pinned);
+
+        const mediaWrap = document.getElementById('emMediaWrap');
+        const editDrawBtn = document.getElementById('emEditDrawingBtn');
+        if (note.image) {
+          mediaWrap.classList.remove('hidden');
+          document.getElementById('emImageEl').src = note.image;
+          editDrawBtn.classList.toggle('hidden', !note.isDrawing);
+        } else {
+          mediaWrap.classList.add('hidden');
+        }
+
+        const textEl = document.getElementById('emContent');
+        const checkWrap = document.getElementById('emChecklistWrap');
+        if (note.isChecklist) {
+          textEl.classList.add('hidden');
+          checkWrap.classList.remove('hidden');
+          const listEl = document.getElementById('emChecklistItems');
+          listEl.innerHTML = note.checklist.map((item, idx) => `
+            <div class="flex items-center gap-2.5 group">
+              <input type="checkbox" ${item.done ? 'checked' : ''} data-emc-toggle="${idx}" class="rounded text-amber-500 focus:ring-0 cursor-pointer" />
+              <input type="text" value="${this.escapeHtml(item.text)}" data-emc-edit="${idx}"
+                class="text-sm flex-1 bg-transparent focus:outline-none ${item.done ? 'line-through text-gray-400' : 'text-gray-800'}" />
+              <button type="button" data-emc-del="${idx}" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-rose-500">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
+          `).join('');
+
+          listEl.querySelectorAll('[data-emc-toggle]').forEach(cb => {
+            cb.onchange = () => {
+              note.checklist[cb.dataset.emcToggle].done = cb.checked;
+              Store.persist();
+              this.renderEditModal();
+            };
+          });
+          listEl.querySelectorAll('[data-emc-edit]').forEach(inp => {
+            inp.onchange = () => {
+              note.checklist[inp.dataset.emcEdit].text = inp.value;
+              Store.persist();
+            };
+          });
+          listEl.querySelectorAll('[data-emc-del]').forEach(btn => {
+            btn.onclick = () => {
+              note.checklist.splice(btn.dataset.emcDel, 1);
+              Store.persist();
+              this.renderEditModal();
+            };
+          });
+        } else {
+          textEl.classList.remove('hidden');
+          checkWrap.classList.add('hidden');
+        }
+
+        const badgesEl = document.getElementById('emBadges');
+        badgesEl.innerHTML = this.buildMetaBadgesHtml(note, note.id);
+        this.bindBadgeRemoval(badgesEl, note.id);
+        lucide.createIcons();
+      },
+
+      applyMediaToTarget(dataUrl, isDrawing) {
+        if (Store.mediaTarget === 'qc') {
+          Store.qc.image = dataUrl;
+          Store.qc.isDrawing = isDrawing;
+          this.renderQuickComposer();
+        } else if (Store.editingNoteId) {
+          const note = Store.data.notes.find(n => n.id === Store.editingNoteId);
+          const label = note?.title || 'Ghi chú';
+          Store.updateNote(
+            Store.editingNoteId,
+            { image: dataUrl, isDrawing },
+            isDrawing ? `Đã cập nhật bản vẽ cho "${label}"` : `Đã thêm ảnh vào "${label}"`
+          );
+          this.renderEditModal();
+          this.renderNotes();
+        }
+      },
+
+      /* -------------------- POPOVERS -------------------- */
+      positionPopover(anchorEl) {
+        const pop = document.getElementById('floatingPopover');
+        pop.classList.remove('hidden');
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = 256;
+        let left = rect.left;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        if (left < 12) left = 12;
+
+        let top = rect.bottom + 8;
+        if (top + 220 > window.innerHeight) top = Math.max(12, rect.top - 210);
+
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      },
+
+      getTargetObj(targetId) {
+        if (targetId === 'qc') return Store.qc;
+        return Store.data.notes.find(n => n.id === targetId);
+      },
+
+      refreshTarget(targetId) {
+        if (targetId === 'qc') this.renderQuickComposer();
+        else {
+          if (Store.editingNoteId === targetId) this.renderEditModal();
+          this.renderNotes();
+        }
+      },
+
+      openColorPopover(anchorEl, targetId) {
+        const obj = this.getTargetObj(targetId);
+        if (!obj) return;
+        const pop = document.getElementById('floatingPopover');
+        pop.innerHTML = `
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2.5">Màu nền</p>
+          <div class="grid grid-cols-4 gap-2">
+            ${NOTE_COLORS.map(c => `
+              <button type="button" data-pick-color="${c.id}" title="${c.name}"
+                class="w-10 h-10 rounded-full border-2 flex items-center justify-center transition hover:scale-105 ${obj.color === c.id ? 'border-gray-900' : ''}"
+                style="background:${c.hex}; border-color:${obj.color === c.id ? '#111827' : c.border}">
+                ${obj.color === c.id ? '<i data-lucide="check" class="w-4 h-4 text-gray-800"></i>' : ''}
+              </button>
+            `).join('')}
           </div>
         `;
-        grid.appendChild(card);
-      });
-    }
+        this.positionPopover(anchorEl);
+        lucide.createIcons();
+        pop.querySelectorAll('[data-pick-color]').forEach(btn => {
+          btn.onclick = () => {
+            const color = btn.dataset.pickColor;
+            if (targetId === 'qc') Store.qc.color = color;
+            else Store.updateNote(targetId, { color });
+            pop.classList.add('hidden');
+            this.refreshTarget(targetId);
+          };
+        });
+      },
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+      openReminderPopover(anchorEl, targetId) {
+        const obj = this.getTargetObj(targetId);
+        if (!obj) return;
+        ReminderModule.requestPermission();
+        const pop = document.getElementById('floatingPopover');
+        const currentVal = obj.reminder || '';
 
-    // Export clean high-res PNG using native HTML5 Canvas (works 100% offline, no external CDN needed)
-    async function exportMenuToPNG() {
-      const list = getSortedDishes();
-      if (list.length === 0) {
-        alert("Thực đơn chưa có món nào để xuất ảnh!");
-        return;
-      }
+        pop.innerHTML = `
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">Hẹn giờ nhắc nhở</p>
+          <input id="popReminderInput" type="datetime-local" value="${currentVal}"
+            class="w-full px-2.5 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-amber-400 mb-2.5" />
+          <div class="flex items-center justify-between gap-2">
+            ${currentVal ? '<button id="popClearRemBtn" type="button" class="text-xs text-rose-500 font-medium hover:underline">Xóa hẹn</button>' : '<span></span>'}
+            <button id="popSaveRemBtn" type="button" class="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-semibold">Đặt</button>
+          </div>
+        `;
+        this.positionPopover(anchorEl);
 
-      const cols = 3;
-      const rows = Math.ceil(list.length / cols);
-      const W = 1200;
-      const cardW = 345;
-      const cardH = 300;
-      const gapX = 32;
-      const gapY = 30;
-      const startX = 50;
-      const startY = 215;
-      const H = startY + rows * (cardH + gapY) + 55;
+        document.getElementById('popSaveRemBtn').onclick = () => {
+          const val = document.getElementById('popReminderInput').value;
+          if (!val) return;
+          if (targetId === 'qc') Store.qc.reminder = val;
+          else {
+            const label = obj.title || 'Ghi chú';
+            Store.updateNote(targetId, { reminder: val, notified: false }, `Đã hẹn giờ nhắc nhở "${label}"`);
+          }
+          pop.classList.add('hidden');
+          this.refreshTarget(targetId);
+        };
 
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      // Background
-      ctx.fillStyle = "#FFF8F0";
-      ctx.fillRect(0, 0, W, H);
-
-      // Header Banner
-      roundRect(ctx, 40, 35, W - 80, 150, 24, "#D94E1F");
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 38px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("THỰC ĐƠN CĂNG TIN HÔM NAY", W / 2, 98);
-
-      ctx.fillStyle = "#FFE8D6";
-      ctx.font = "20px Arial, sans-serif";
-      ctx.fillText("Tươi ngon mỗi ngày • An toàn vệ sinh thực phẩm • Phục vụ tận tâm", W / 2, 145);
-
-      // Load images safely
-      const loadedImages = await Promise.all(list.map(d => loadImageSafe(d.image)));
-
-      list.forEach((dish, idx) => {
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
-        const x = startX + c * (cardW + gapX);
-        const y = startY + r * (cardH + gapY);
-
-        // Card Shadow & Body
-        roundRect(ctx, x + 4, y + 6, cardW, cardH, 18, "#EADBC8");
-        roundRect(ctx, x, y, cardW, cardH, 18, "#FFFFFF", "#F0DEC8", 2);
-
-        // Image Area
-        const imgX = x + 16;
-        const imgY = y + 16;
-        const imgW = cardW - 32;
-        const imgH = 160;
-
-        ctx.save();
-        roundRectPath(ctx, imgX, imgY, imgW, imgH, 14);
-        ctx.clip();
-        const imgEl = loadedImages[idx];
-        if (imgEl) {
-          ctx.drawImage(imgEl, imgX, imgY, imgW, imgH);
-        } else {
-          ctx.fillStyle = "#FFF1E6";
-          ctx.fillRect(imgX, imgY, imgW, imgH);
+        const clearBtn = document.getElementById('popClearRemBtn');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            if (targetId === 'qc') Store.qc.reminder = null;
+            else Store.updateNote(targetId, { reminder: null, notified: false });
+            pop.classList.add('hidden');
+            this.refreshTarget(targetId);
+          };
         }
-        ctx.restore();
+      },
 
-        // Tag Pill
-        roundRect(ctx, imgX + 10, imgY + 10, 96, 26, 10, "#D94E1F");
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "bold 13px Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(dish.tag || "Món ngon", imgX + 58, imgY + 27);
+      openCollaboratorPopover(anchorEl, targetId) {
+        const obj = this.getTargetObj(targetId);
+        if (!obj) return;
+        const pop = document.getElementById('floatingPopover');
 
-        // Dish Name & Price
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#1F2937";
-        ctx.font = "bold 20px Arial, sans-serif";
-        ctx.fillText(truncateText(ctx, dish.name, cardW - 36), x + 20, y + 210);
+        const renderList = () => {
+          pop.innerHTML = `
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">Cộng tác viên</p>
+            <div class="flex gap-1.5 mb-2.5">
+              <input id="popCollabInput" type="text" placeholder="Email hoặc tên..."
+                class="flex-1 px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-amber-400" />
+              <button id="popAddCollabBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-semibold">+</button>
+            </div>
+            <div class="space-y-1.5 max-h-32 overflow-y-auto">
+              ${obj.collaborators.map((c, idx) => `
+                <div class="flex items-center justify-between bg-gray-50 px-2.5 py-1.5 rounded-xl">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full text-[10px] font-bold text-white flex items-center justify-center" style="background:${this.getAvatarColor(c)}">${this.getInitials(c)}</span>
+                    <span class="text-xs text-gray-700 truncate max-w-[130px]">${this.escapeHtml(c)}</span>
+                  </div>
+                  <button type="button" data-del-collab="${idx}" class="text-gray-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+              `).join('') || '<p class="text-[11px] text-gray-400 text-center py-1">Chưa có cộng tác viên</p>'}
+            </div>
+          `;
+          lucide.createIcons();
 
-        ctx.fillStyle = "#D94E1F";
-        ctx.font = "bold 24px Arial, sans-serif";
-        ctx.fillText(formatVND(dish.price), x + 20, y + 252);
-      });
+          const addFn = () => {
+            const val = document.getElementById('popCollabInput').value.trim();
+            if (!val) return;
+            if (!obj.collaborators.includes(val)) {
+              obj.collaborators.push(val);
+              if (targetId !== 'qc') {
+                Store.updateNote(targetId, { collaborators: obj.collaborators }, `Đã thêm cộng tác viên "${val}"`);
+              }
+            }
+            renderList();
+            this.refreshTarget(targetId);
+          };
 
-      // Footer
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#6B7280";
-      ctx.font = "17px Arial, sans-serif";
-      ctx.fillText("Căng Tin Trường Học • Chúc Quý Khách Ngon Miệng!", W / 2, H - 22);
+          document.getElementById('popAddCollabBtn').onclick = addFn;
+          document.getElementById('popCollabInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addFn(); } };
+          pop.querySelectorAll('[data-del-collab]').forEach(b => {
+            b.onclick = () => {
+              obj.collaborators.splice(b.dataset.delCollab, 1);
+              if (targetId !== 'qc') Store.updateNote(targetId, { collaborators: obj.collaborators });
+              renderList();
+              this.refreshTarget(targetId);
+            };
+          });
+        };
 
-      // Download PNG
-      const link = document.createElement("a");
-      link.download = "ThucDon_01.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
+        renderList();
+        this.positionPopover(anchorEl);
+        document.getElementById('popCollabInput')?.focus();
+      },
 
-    function loadImageSafe(src) {
-      return new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
+      openTagPopover(anchorEl, targetId) {
+        const obj = this.getTargetObj(targetId);
+        if (!obj) return;
+        const pop = document.getElementById('floatingPopover');
 
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
+        const renderTags = () => {
+          pop.innerHTML = `
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">Gắn nhãn</p>
+            <div class="flex gap-1.5 mb-2.5">
+              <input id="popNewTagInput" type="text" placeholder="Nhãn mới..."
+                class="flex-1 px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-amber-400" />
+              <button id="popCreateTagBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-semibold">+</button>
+            </div>
+            <div class="space-y-1 max-h-36 overflow-y-auto">
+              ${Store.data.tags.map(t => {
+                const checked = obj.tags.includes(t);
+                return `
+                  <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer text-xs text-gray-700">
+                    <input type="checkbox" ${checked ? 'checked' : ''} data-toggle-tag="${this.escapeHtml(t)}" class="rounded text-amber-500 focus:ring-0" />
+                    <span class="truncate">#${this.escapeHtml(t)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          `;
 
-    function roundRect(ctx, x, y, w, h, r, fill, stroke = null, lineWidth = 1) {
-      roundRectPath(ctx, x, y, w, h, r);
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fill();
+          const createFn = () => {
+            const val = document.getElementById('popNewTagInput').value.trim();
+            if (!val) return;
+            Store.addTag(val);
+            if (!obj.tags.includes(val)) obj.tags.push(val);
+            if (targetId !== 'qc') Store.updateNote(targetId, { tags: obj.tags });
+            renderTags();
+            this.renderSidebar();
+            this.refreshTarget(targetId);
+          };
+
+          document.getElementById('popCreateTagBtn').onclick = createFn;
+          document.getElementById('popNewTagInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); createFn(); } };
+
+          pop.querySelectorAll('[data-toggle-tag]').forEach(cb => {
+            cb.onchange = () => {
+              const tag = cb.dataset.toggleTag;
+              if (cb.checked && !obj.tags.includes(tag)) obj.tags.push(tag);
+              else obj.tags = obj.tags.filter(x => x !== tag);
+              if (targetId !== 'qc') Store.updateNote(targetId, { tags: obj.tags });
+              this.refreshTarget(targetId);
+            };
+          });
+        };
+
+        renderTags();
+        this.positionPopover(anchorEl);
+      },
+
+      openTagCreatorPopover(anchorEl) {
+        const pop = document.getElementById('floatingPopover');
+        pop.innerHTML = `
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">Tạo nhãn mới</p>
+          <div class="flex gap-1.5">
+            <input id="sidebarNewTagInp" type="text" placeholder="Tên nhãn..."
+              class="flex-1 px-2.5 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-amber-400" />
+            <button id="sidebarAddTagSave" type="button" class="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-xs font-semibold">Lưu</button>
+          </div>
+        `;
+        this.positionPopover(anchorEl);
+        const inp = document.getElementById('sidebarNewTagInp');
+        inp.focus();
+        const save = () => {
+          if (Store.addTag(inp.value)) {
+            pop.classList.add('hidden');
+            this.renderSidebar();
+          }
+        };
+        document.getElementById('sidebarAddTagSave').onclick = save;
+        inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
+      },
+
+      /* -------------------- RENDERING HELPERS -------------------- */
+      renderAll() {
+        this.renderSidebar();
+        this.renderNotes();
+        this.renderActivityLog();
+      },
+
+      renderSidebar() {
+        const activeNotes = Store.data.notes.filter(n => !n.trashed);
+        document.getElementById('countAll').textContent = activeNotes.length;
+        document.getElementById('countReminders').textContent = activeNotes.filter(n => !!n.reminder).length;
+        document.getElementById('countTrash').textContent = Store.data.notes.filter(n => n.trashed).length;
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          const isActive = !Store.filter.tag && Store.filter.nav === btn.dataset.nav;
+          btn.className = `nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+            isActive ? 'bg-amber-100/85 text-amber-950' : 'text-gray-600 hover:bg-gray-100'
+          }`;
+        });
+
+        const tagsList = document.getElementById('sidebarTagsList');
+        tagsList.innerHTML = Store.data.tags.map(t => {
+          const active = Store.filter.tag === t;
+          return `
+            <div class="group flex items-center rounded-xl transition ${active ? 'bg-amber-100/85 text-amber-950' : 'text-gray-600 hover:bg-gray-100'}">
+              <button type="button" data-filter-tag="${this.escapeHtml(t)}" class="flex-1 flex items-center gap-3 px-3.5 py-2 text-sm font-medium truncate text-left">
+                <i data-lucide="hash" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+                <span class="sidebar-label truncate ${Store.sidebarCollapsed ? 'hidden' : ''}">${this.escapeHtml(t)}</span>
+              </button>
+              <button type="button" data-delete-tag="${this.escapeHtml(t)}" title="Xóa nhãn"
+                class="sidebar-label ${Store.sidebarCollapsed ? 'hidden' : ''} opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-lg hover:bg-black/5 text-gray-400 hover:text-rose-500">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        tagsList.querySelectorAll('[data-filter-tag]').forEach(btn => {
+          btn.onclick = () => {
+            Store.filter.tag = btn.dataset.filterTag;
+            Store.filter.nav = 'tag';
+            this.renderSidebar();
+            this.renderNotes();
+          };
+        });
+        tagsList.querySelectorAll('[data-delete-tag]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            Store.deleteTag(btn.dataset.deleteTag);
+            this.renderAll();
+          };
+        });
+        lucide.createIcons();
+      },
+
+      getFilteredNotes() {
+        const q = Store.filter.search.trim().toLowerCase();
+        return Store.data.notes.filter(n => {
+          if (Store.filter.nav === 'trash') {
+            if (!n.trashed) return false;
+          } else {
+            if (n.trashed) return false;
+            if (Store.filter.nav === 'reminders' && !n.reminder) return false;
+            if (Store.filter.tag && !n.tags.includes(Store.filter.tag)) return false;
+          }
+          if (!q) return true;
+          const inTitle = n.title.toLowerCase().includes(q);
+          const inContent = n.content.toLowerCase().includes(q);
+          const inCheck = n.checklist.some(c => c.text.toLowerCase().includes(q));
+          const inTags = n.tags.some(t => t.toLowerCase().includes(q));
+          return inTitle || inContent || inCheck || inTags;
+        });
+      },
+
+      renderNotes() {
+        const filtered = this.getFilteredNotes();
+        const isTrash = Store.filter.nav === 'trash';
+
+        document.getElementById('quickComposerWrap').classList.toggle('hidden', isTrash);
+        document.getElementById('trashBanner').classList.toggle('hidden', !isTrash);
+
+        const filterHeader = document.getElementById('filterHeader');
+        if (Store.filter.tag) {
+          filterHeader.classList.remove('hidden');
+          document.getElementById('filterTitle').textContent = `Nhãn: #${Store.filter.tag}`;
+        } else if (Store.filter.nav === 'reminders') {
+          filterHeader.classList.remove('hidden');
+          document.getElementById('filterTitle').textContent = 'Nhắc nhở';
+        } else {
+          filterHeader.classList.add('hidden');
+        }
+
+        const pinned = isTrash ? [] : filtered.filter(n => n.pinned);
+        const others = isTrash ? filtered : filtered.filter(n => !n.pinned);
+
+        const layoutClass = Store.viewMode === 'grid'
+          ? 'masonry-grid'
+          : 'max-w-2xl mx-auto space-y-3';
+
+        const pinnedSec = document.getElementById('pinnedSection');
+        const pinnedCont = document.getElementById('pinnedContainer');
+        const notesCont = document.getElementById('notesContainer');
+        const othersHeading = document.getElementById('othersHeading');
+
+        pinnedCont.className = layoutClass;
+        notesCont.className = layoutClass;
+
+        if (pinned.length > 0) {
+          pinnedSec.classList.remove('hidden');
+          pinnedCont.innerHTML = pinned.map(n => this.buildNoteCardHtml(n)).join('');
+          othersHeading.classList.toggle('hidden', others.length === 0);
+        } else {
+          pinnedSec.classList.add('hidden');
+          othersHeading.classList.add('hidden');
+        }
+
+        notesCont.innerHTML = others.map(n => this.buildNoteCardHtml(n)).join('');
+
+        const emptyEl = document.getElementById('emptyState');
+        if (filtered.length === 0) {
+          emptyEl.classList.remove('hidden');
+          document.getElementById('emptyStateText').textContent = isTrash ? 'Thùng rác trống' : 'Không tìm thấy ghi chú';
+        } else {
+          emptyEl.classList.add('hidden');
+        }
+
+        this.bindCardInteractions();
+        lucide.createIcons();
+      },
+
+      buildNoteCardHtml(note) {
+        const cObj = NOTE_COLORS.find(c => c.id === note.color) || NOTE_COLORS[0];
+        const badgesHtml = this.buildMetaBadgesHtml(note, note.id, true);
+
+        let bodyHtml = '';
+        if (note.isChecklist) {
+          const previewItems = note.checklist.slice(0, 6);
+          const extraCount = note.checklist.length - previewItems.length;
+          bodyHtml = `
+            <div class="space-y-1.5 mt-1">
+              ${previewItems.map(item => `
+                <div class="flex items-start gap-2 text-xs">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} data-card-check="${note.id}:${item.id}"
+                    class="mt-0.5 rounded text-amber-500 focus:ring-0 cursor-pointer" onclick="event.stopPropagation()" />
+                  <span class="${item.done ? 'line-through text-gray-400' : 'text-gray-700'} leading-snug">${this.escapeHtml(item.text)}</span>
+                </div>
+              `).join('')}
+              ${extraCount > 0 ? `<p class="text-[11px] text-gray-400 pl-5">+${extraCount} mục khác</p>` : ''}
+            </div>
+          `;
+        } else if (note.content) {
+          bodyHtml = `<p class="text-xs sm:text-[13px] text-gray-700 whitespace-pre-line line-clamp-6 leading-relaxed mt-1">${this.escapeHtml(note.content)}</p>`;
+        }
+
+        const collabHtml = note.collaborators.length > 0 ? `
+          <div class="flex -space-x-1.5 items-center">
+            ${note.collaborators.slice(0, 4).map(c => `
+              <span title="${this.escapeHtml(c)}" class="w-6 h-6 rounded-full text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                style="background:${this.getAvatarColor(c)}">${this.getInitials(c)}</span>
+            `).join('')}
+            ${note.collaborators.length > 4 ? `<span class="w-6 h-6 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold flex items-center justify-center ring-2 ring-white">+${note.collaborators.length - 4}</span>` : ''}
+          </div>
+        ` : '';
+
+        const actionsHtml = note.trashed ? `
+          <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+            <button data-card-action="restore" data-nid="${note.id}" data-tip="Khôi phục" class="p-1.5 rounded-full hover:bg-black/5 text-gray-600">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-card-action="destroy" data-nid="${note.id}" data-tip="Xóa hẳn" class="p-1.5 rounded-full hover:bg-rose-50 text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        ` : `
+          <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity" onclick="event.stopPropagation()">
+            <button data-card-action="color" data-nid="${note.id}" data-tip="Màu" class="p-1.5 rounded-full hover:bg-black/5 text-gray-600">
+              <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-card-action="reminder" data-nid="${note.id}" data-tip="Nhắc" class="p-1.5 rounded-full hover:bg-black/5 text-gray-600">
+              <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-card-action="collaborator" data-nid="${note.id}" data-tip="Cộng tác" class="p-1.5 rounded-full hover:bg-black/5 text-gray-600">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-card-action="tag" data-nid="${note.id}" data-tip="Nhãn" class="p-1.5 rounded-full hover:bg-black/5 text-gray-600">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-card-action="trash" data-nid="${note.id}" data-tip="Xóa" class="p-1.5 rounded-full hover:bg-rose-50 text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+
+        return `
+          <article data-open-note="${note.id}"
+            class="masonry-item group rounded-2xl border overflow-hidden cursor-pointer select-none"
+            style="background-color:${cObj.hex}; border-color:${cObj.border}">
+            ${note.image ? `
+              <div class="relative bg-black/[0.02] border-b border-black/5">
+                <img src="${note.image}" class="w-full max-h-52 ${note.isDrawing ? 'object-contain bg-white' : 'object-cover'}" alt="" loading="lazy" />
+                ${note.isDrawing ? '<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-gray-900/70 text-white text-[10px] font-medium">Bản vẽ</span>' : ''}
+              </div>
+            ` : ''}
+
+            <div class="p-4">
+              <div class="flex items-start justify-between gap-2">
+                ${note.title ? `<h3 class="text-sm font-bold text-gray-900 leading-snug">${this.escapeHtml(note.title)}</h3>` : '<span></span>'}
+                ${!note.trashed ? `
+                  <button data-card-action="pin" data-nid="${note.id}" data-tip="${note.pinned ? 'Bỏ ghim' : 'Ghim'}" onclick="event.stopPropagation()"
+                    class="p-1.5 -mr-1.5 -mt-1.5 rounded-full transition ${note.pinned ? 'text-amber-600 bg-amber-500/15 opacity-100' : 'text-gray-400 opacity-0 group-hover:opacity-100 hover:bg-black/5'}">
+                    <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+
+              ${bodyHtml}
+
+              ${badgesHtml ? `<div class="flex flex-wrap items-center gap-1.5 mt-3">${badgesHtml}</div>` : ''}
+
+              <div class="flex items-center justify-between mt-3 pt-1 min-h-[28px]">
+                ${actionsHtml}
+                ${collabHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      },
+
+      buildMetaBadgesHtml(noteObj, targetId, compact = false) {
+        const parts = [];
+        if (noteObj.reminder) {
+          const d = new Date(noteObj.reminder);
+          const isPast = !isNaN(d.getTime()) && d.getTime() < Date.now();
+          const formatted = isNaN(d.getTime())
+            ? noteObj.reminder
+            : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+          parts.push(`
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${isPast ? 'bg-rose-500/15 text-rose-700' : 'bg-black/5 text-gray-700'}">
+              <i data-lucide="clock" class="w-3 h-3"></i>
+              <span>${formatted}</span>
+              ${!compact ? `<button type="button" data-rm-rem="${targetId}" class="hover:text-rose-600 ml-0.5">&times;</button>` : ''}
+            </span>
+          `);
+        }
+
+        (noteObj.tags || []).forEach(t => {
+          parts.push(`
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/5 text-gray-700 text-[11px] font-medium">
+              <span>#${this.escapeHtml(t)}</span>
+              ${!compact ? `<button type="button" data-rm-tag="${targetId}:${this.escapeHtml(t)}" class="hover:text-rose-600 ml-0.5">&times;</button>` : ''}
+            </span>
+          `);
+        });
+
+        if (!compact && (noteObj.collaborators || []).length > 0) {
+          noteObj.collaborators.forEach(c => {
+            parts.push(`
+              <span class="inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full bg-black/5 text-gray-700 text-[11px] font-medium">
+                <span class="w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background:${this.getAvatarColor(c)}">${this.getInitials(c)}</span>
+                <span>${this.escapeHtml(c)}</span>
+                <button type="button" data-rm-collab="${targetId}:${this.escapeHtml(c)}" class="hover:text-rose-600 ml-0.5">&times;</button>
+              </span>
+            `);
+          });
+        }
+        return parts.join('');
+      },
+
+      bindBadgeRemoval(container, targetId) {
+        container.querySelectorAll('[data-rm-rem]').forEach(btn => {
+          btn.onclick = () => {
+            if (targetId === 'qc') Store.qc.reminder = null;
+            else Store.updateNote(targetId, { reminder: null, notified: false });
+            this.refreshTarget(targetId);
+          };
+        });
+        container.querySelectorAll('[data-rm-tag]').forEach(btn => {
+          btn.onclick = () => {
+            const tag = btn.dataset.rmTag.split(':').slice(1).join(':');
+            const obj = this.getTargetObj(targetId);
+            if (!obj) return;
+            obj.tags = obj.tags.filter(t => t !== tag);
+            if (targetId !== 'qc') Store.updateNote(targetId, { tags: obj.tags });
+            this.refreshTarget(targetId);
+          };
+        });
+        container.querySelectorAll('[data-rm-collab]').forEach(btn => {
+          btn.onclick = () => {
+            const col = btn.dataset.rmCollab.split(':').slice(1).join(':');
+            const obj = this.getTargetObj(targetId);
+            if (!obj) return;
+            obj.collaborators = obj.collaborators.filter(c => c !== col);
+            if (targetId !== 'qc') Store.updateNote(targetId, { collaborators: obj.collaborators });
+            this.refreshTarget(targetId);
+          };
+        });
+      },
+
+      bindCardInteractions() {
+        document.querySelectorAll('[data-open-note]').forEach(card => {
+          card.onclick = () => this.openEditModal(card.dataset.openNote);
+        });
+
+        document.querySelectorAll('[data-card-check]').forEach(cb => {
+          cb.onchange = () => {
+            const [nid, cid] = cb.dataset.cardCheck.split(':');
+            const note = Store.data.notes.find(n => n.id === nid);
+            if (!note) return;
+            const item = note.checklist.find(i => i.id === cid);
+            if (item) {
+              item.done = cb.checked;
+              Store.persist();
+              this.renderNotes();
+            }
+          };
+        });
+
+        document.querySelectorAll('[data-card-action]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const act = btn.dataset.cardAction;
+            const nid = btn.dataset.nid;
+            if (act === 'pin') { Store.togglePin(nid); this.renderAll(); }
+            else if (act === 'trash') { Store.trashNote(nid); this.renderAll(); }
+            else if (act === 'restore') { Store.restoreNote(nid); this.renderAll(); }
+            else if (act === 'destroy') { Store.deletePermanent(nid); this.renderAll(); }
+            else if (act === 'color') this.openColorPopover(btn, nid);
+            else if (act === 'reminder') this.openReminderPopover(btn, nid);
+            else if (act === 'collaborator') this.openCollaboratorPopover(btn, nid);
+            else if (act === 'tag') this.openTagPopover(btn, nid);
+          };
+        });
+      },
+
+      renderActivityLog() {
+        const list = document.getElementById('activityList');
+        if (!Store.data.logs || Store.data.logs.length === 0) {
+          list.innerHTML = '<p class="text-xs text-gray-400 text-center py-10">Chưa có hoạt động nào</p>';
+          return;
+        }
+        list.innerHTML = Store.data.logs.map(l => `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-gray-50/80 border border-gray-100">
+            <span class="text-[11px] font-semibold text-amber-600 bg-amber-100/70 px-1.5 py-0.5 rounded-md shrink-0">${l.time}</span>
+            <p class="text-xs text-gray-700 leading-snug">${this.escapeHtml(l.text)}</p>
+          </div>
+        `).join('');
+      },
+
+      toast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const accent = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'reminder'
+            ? 'bg-amber-500 text-gray-950 font-semibold'
+            : 'bg-gray-900 text-white';
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs flex items-center gap-2.5 animate-pop ${accent}`;
+        el.innerHTML = `<span>${this.escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, type === 'reminder' ? 6000 : 3200);
+      },
+
+      getInitials(str) {
+        const clean = str.trim().split('@')[0];
+        const parts = clean.split(/[\s._-]+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      },
+
+      getAvatarColor(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+      },
+
+      escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
-      if (stroke) {
-        ctx.lineWidth = lineWidth;
-        ctx.strokeStyle = stroke;
-        ctx.stroke();
-      }
-    }
+    };
 
-    function truncateText(ctx, text, maxW) {
-      if (ctx.measureText(text).width <= maxW) return text;
-      let t = text;
-      while (t.length > 0 && ctx.measureText(t + "...").width > maxW) {
-        t = t.slice(0, -1);
-      }
-      return t + "...";
-    }
-
-    renderMenu();
+    /* ==========================================================================
+       9. BOOTSTRAP APPLICATION
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      Store.init();
+      AuthModule.init();
+      DrawingModule.init();
+      ReminderModule.init();
+      UI.init();
+      lucide.createIcons();
+    });
   </script>
 </body>
 </html>
