@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Thực Đơn Căng Tin Trường Học</title>
+  <style>
+    :root {
+      --bg: #fdf8f3;
+      --surface: #ffffff;
+      --primary: #d94e1f;
+      --primary-dark: #b83d14;
+      --primary-soft: #fff1e6;
+      --accent: #2d6a4f;
+      --accent-soft: #e2ece9;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --border: #f0dec8;
+      --shadow: 0 6px 20px rgba(180, 83, 9, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Top Control Header */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .toolbar-left h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .toolbar-left p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #1b4332;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #d1d5db;
+    }
+
+    .btn-outline:hover {
+      background: #f9fafb;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-edit {
+      background: var(--warning-soft);
+      color: var(--warning);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-edit:hover {
+      background: #fde68a;
+    }
+
+    .btn-delete {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-delete:hover {
+      background: #fecaca;
+    }
+
+    .select-sort {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Layout Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Panel */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+    }
+
+    .form-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-mode {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .badge-mode.editing {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(217, 78, 31, 0.14);
+    }
+
+    .img-preview-box {
+      margin-top: 8px;
+      width: 100%;
+      height: 135px;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .img-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .form-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Menu Board Preview (Export Target) */
+    .menu-board {
+      background: #fff8f0;
+      border: 2px solid #f0dec8;
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .menu-banner {
+      background: linear-gradient(135deg, #d94e1f 0%, #ea580c 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .menu-banner h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .menu-banner p {
+      font-size: 0.92rem;
+      color: #ffedd5;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .dish-card {
+      background: #ffffff;
+      border: 1px solid #f0dec8;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(217, 78, 31, 0.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease;
+    }
+
+    .dish-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .dish-thumb {
+      width: 100%;
+      height: 160px;
+      background: #fff1e6;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dish-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dish-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(217, 78, 31, 0.92);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .dish-body {
+      padding: 14px 16px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dish-name {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    .dish-price {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #d94e1f;
+      margin-bottom: 12px;
+    }
+
+    .dish-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+    }
+
+    .dish-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .menu-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px;
+      color: var(--text-muted);
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px dashed #d1d5db;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Control Bar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h1>Quản Lý Thực Đơn Căng Tin</h1>
+        <p>Thêm, sửa, xóa món ăn, sắp xếp theo giá và xuất bảng thực đơn ra ảnh PNG chất lượng cao</p>
+      </div>
+      <div class="toolbar-actions">
+        <select id="sortSelect" class="select-sort" onchange="renderMenu()">
+          <option value="DEFAULT">Sắp xếp: Mặc định</option>
+          <option value="PRICE_ASC">Giá: Thấp → Cao</option>
+          <option value="PRICE_DESC">Giá: Cao → Thấp</option>
+        </select>
+        <button class="btn btn-outline" onclick="resetSampleMenu()">Khôi phục thực đơn mẫu</button>
+        <button class="btn btn-success" onclick="exportMenuToPNG()">Tải bảng thực đơn (PNG)</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- Left: Add / Edit Form -->
+      <aside class="form-panel">
+        <div class="form-title">
+          <span id="formHeading">Thêm Món Mới</span>
+          <span id="modeBadge" class="badge-mode">Chế độ thêm</span>
+        </div>
+        <form id="dishForm">
+          <input type="hidden" id="editDishId" value="" />
+
+          <div class="form-group">
+            <label for="dishName">Tên món ăn *</label>
+            <input type="text" id="dishName" class="form-control" placeholder="VD: Cơm Tấm Sườn Bì Chả" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dishPrice">Giá bán (VNĐ) *</label>
+            <input type="number" id="dishPrice" class="form-control" min="1000" step="500" placeholder="VD: 35000" required />
+          </div>
+
+          <div class="form-group">
+            <label for="dishTag">Nhãn phân loại</label>
+            <input type="text" id="dishTag" class="form-control" placeholder="VD: Món chính, Đồ uống..." value="Món ngon" />
+          </div>
+
+          <div class="form-group">
+            <label for="dishImageFile">Chọn ảnh từ máy tính</label>
+            <input type="file" id="dishImageFile" class="form-control" accept="image/*" onchange="handleFileUpload(event)" />
+          </div>
+
+          <div class="form-group">
+            <label for="dishImageUrl">Hoặc dán đường dẫn ảnh (URL)</label>
+            <input type="text" id="dishImageUrl" class="form-control" placeholder="https://... hoặc tự động tạo ảnh minh họa" oninput="handleUrlPreview()" />
+          </div>
+
+          <div class="img-preview-box" id="imgPreviewBox">
+            <span>Xem trước hình ảnh món ăn</span>
+          </div>
+
+          <div class="form-btns">
+            <button type="submit" class="btn btn-primary" id="submitBtn" style="flex: 1; justify-content: center;">
+              + Thêm vào thực đơn
+            </button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display: none;" onclick="cancelEdit()">
+              Hủy
+            </button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Right: Menu Display Board -->
+      <main class="menu-board" id="menuBoard">
+        <div class="menu-banner">
+          <h2>THỰC ĐƠN CĂNG TIN HÔM NAY</h2>
+          <p>Tươi ngon mỗi ngày • An toàn vệ sinh thực phẩm • Phục vụ tận tâm</p>
+        </div>
+
+        <div class="menu-grid" id="menuGrid"></div>
+
+        <div class="menu-footer" id="menuFooter">
+          Căng Tin Trường Học • Chúc Quý Khách Ngon Miệng!
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "canteen_menu_v1";
+    let uploadedBase64 = "";
+
+    // Generate clean SVG data-URI food illustrations so default items always have crisp offline images
+    function makeFoodIllustration(label, bg1, bg2, accent) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="480" height="320" fill="url(#g)"/>
+        <circle cx="240" cy="150" r="88" fill="#ffffff" stroke="${accent}" stroke-width="8"/>
+        <circle cx="240" cy="150" r="68" fill="${bg1}" opacity="0.55"/>
+        <text x="240" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="${accent}" text-anchor="middle">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const SAMPLE_DISHES = [
+      {
+        id: "d-1",
+        name: "Cơm Tấm Sườn Bì Chả",
+        price: 35000,
+        tag: "Món chính",
+        image: makeFoodIllustration("CƠM TẤM", "#fde2e4", "#fad2e1", "#c9184a")
+      },
+      {
+        id: "d-2",
+        name: "Phở Bò Tái Nạm",
+        price: 40000,
+        tag: "Món nước",
+        image: makeFoodIllustration("PHỞ BÒ", "#fff1e6", "#ffd7ba", "#d94e1f")
+      },
+      {
+        id: "d-3",
+        name: "Bún Chả Hà Nội",
+        price: 35000,
+        tag: "Đặc sản",
+        image: makeFoodIllustration("BÚN CHẢ", "#e2ece9", "#bee1e6", "#2d6a4f")
+      },
+      {
+        id: "d-4",
+        name: "Bánh Mì Thịt Nướng",
+        price: 20000,
+        tag: "Ăn nhanh",
+        image: makeFoodIllustration("BÁNH MÌ", "#faedcd", "#fefae0", "#bc6c25")
+      },
+      {
+        id: "d-5",
+        name: "Cơm Gà Xối Mỡ",
+        price: 38000,
+        tag: "Bán chạy",
+        image: makeFoodIllustration("CƠM GÀ", "#eae4e9", "#dfe7fd", "#5e548e")
+      },
+      {
+        id: "d-6",
+        name: "Trà Đào Cam Sả",
+        price: 15000,
+        tag: "Đồ uống",
+        image: makeFoodIllustration("TRÀ ĐÀO", "#d8f3dc", "#b7e4c7", "#1b4332")
+      }
+    ];
+
+    let dishes = loadDishes();
+
+    function loadDishes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      saveDishes(SAMPLE_DISHES);
+      return [...SAMPLE_DISHES];
+    }
+
+    function saveDishes(list = dishes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function resetSampleMenu() {
+      if (confirm("Khôi phục thực đơn mẫu gồm 6 món ban đầu?")) {
+        dishes = [...SAMPLE_DISHES];
+        saveDishes();
+        cancelEdit();
+        renderMenu();
+      }
+    }
+
+    function formatVND(amount) {
+      return Number(amount).toLocaleString("vi-VN") + " đ";
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedBase64 = e.target.result;
+        document.getElementById("dishImageUrl").value = "";
+        updatePreview(uploadedBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleUrlPreview() {
+      const url = document.getElementById("dishImageUrl").value.trim();
+      if (url) {
+        uploadedBase64 = "";
+        updatePreview(url);
+      } else if (!uploadedBase64) {
+        document.getElementById("imgPreviewBox").innerHTML = "<span>Xem trước hình ảnh món ăn</span>";
+      }
+    }
+
+    function updatePreview(src) {
+      const box = document.getElementById("imgPreviewBox");
+      box.innerHTML = `<img src="${src}" alt="Preview" onerror="this.parentElement.innerHTML='<span>Không tải được ảnh xem trước</span>'" />`;
+    }
+
+    document.getElementById("dishForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("editDishId").value;
+      const name = document.getElementById("dishName").value.trim();
+      const price = parseInt(document.getElementById("dishPrice").value, 10);
+      const tag = document.getElementById("dishTag").value.trim() || "Món ngon";
+      const urlInput = document.getElementById("dishImageUrl").value.trim();
+
+      if (!name || isNaN(price) || price <= 0) return;
+
+      let finalImg = uploadedBase64 || urlInput;
+      if (!finalImg) {
+        const shortLabel = name.split(" ").slice(0, 2).join(" ").toUpperCase();
+        finalImg = makeFoodIllustration(shortLabel, "#fff1e6", "#fde2e4", "#d94e1f");
+      }
+
+      if (editId) {
+        const idx = dishes.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          dishes[idx] = { ...dishes[idx], name, price, tag, image: finalImg };
+        }
+      } else {
+        dishes.push({
+          id: "d-" + Date.now(),
+          name,
+          price,
+          tag,
+          image: finalImg
+        });
+      }
+
+      saveDishes();
+      cancelEdit();
+      renderMenu();
+    });
+
+    function startEdit(id) {
+      const dish = dishes.find(d => d.id === id);
+      if (!dish) return;
+
+      document.getElementById("editDishId").value = dish.id;
+      document.getElementById("dishName").value = dish.name;
+      document.getElementById("dishPrice").value = dish.price;
+      document.getElementById("dishTag").value = dish.tag || "Món ngon";
+      document.getElementById("dishImageFile").value = "";
+
+      if (dish.image.startsWith("data:")) {
+        uploadedBase64 = dish.image;
+        document.getElementById("dishImageUrl").value = "";
+      } else {
+        uploadedBase64 = "";
+        document.getElementById("dishImageUrl").value = dish.image;
+      }
+      updatePreview(dish.image);
+
+      document.getElementById("formHeading").textContent = "Chỉnh Sửa Món";
+      const badge = document.getElementById("modeBadge");
+      badge.textContent = "Đang sửa";
+      badge.classList.add("editing");
+      document.getElementById("submitBtn").textContent = "Lưu thay đổi";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cancelEdit() {
+      document.getElementById("dishForm").reset();
+      document.getElementById("editDishId").value = "";
+      document.getElementById("dishTag").value = "Món ngon";
+      uploadedBase64 = "";
+      document.getElementById("imgPreviewBox").innerHTML = "<span>Xem trước hình ảnh món ăn</span>";
+
+      document.getElementById("formHeading").textContent = "Thêm Món Mới";
+      const badge = document.getElementById("modeBadge");
+      badge.textContent = "Chế độ thêm";
+      badge.classList.remove("editing");
+      document.getElementById("submitBtn").textContent = "+ Thêm vào thực đơn";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function deleteDish(id) {
+      if (!confirm("Bạn có chắc muốn xóa món này khỏi thực đơn?")) return;
+      dishes = dishes.filter(d => d.id !== id);
+      saveDishes();
+      if (document.getElementById("editDishId").value === id) {
+        cancelEdit();
+      }
+      renderMenu();
+    }
+
+    function getSortedDishes() {
+      const sortMode = document.getElementById("sortSelect").value;
+      const list = [...dishes];
+      if (sortMode === "PRICE_ASC") {
+        list.sort((a, b) => a.price - b.price);
+      } else if (sortMode === "PRICE_DESC") {
+        list.sort((a, b) => b.price - a.price);
+      }
+      return list;
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const list = getSortedDishes();
+      grid.innerHTML = "";
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">Thực đơn đang trống. Hãy thêm món mới ở bảng bên trái!</div>';
+        return;
+      }
+
+      list.forEach(dish => {
+        const card = document.createElement("article");
+        card.className = "dish-card";
+        card.innerHTML = `
+          <div class="dish-thumb">
+            <img src="${dish.image}" alt="${escapeHtml(dish.name)}" />
+            <span class="dish-tag">${escapeHtml(dish.tag || "Món ngon")}</span>
+          </div>
+          <div class="dish-body">
+            <div>
+              <div class="dish-name">${escapeHtml(dish.name)}</div>
+              <div class="dish-price">${formatVND(dish.price)}</div>
+            </div>
+            <div class="dish-actions">
+              <button class="btn btn-edit" onclick="startEdit('${dish.id}')">Sửa</button>
+              <button class="btn btn-delete" onclick="deleteDish('${dish.id}')">Xóa</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Export clean high-res PNG using native HTML5 Canvas (works 100% offline, no external CDN needed)
+    async function exportMenuToPNG() {
+      const list = getSortedDishes();
+      if (list.length === 0) {
+        alert("Thực đơn chưa có món nào để xuất ảnh!");
+        return;
+      }
+
+      const cols = 3;
+      const rows = Math.ceil(list.length / cols);
+      const W = 1200;
+      const cardW = 345;
+      const cardH = 300;
+      const gapX = 32;
+      const gapY = 30;
+      const startX = 50;
+      const startY = 215;
+      const H = startY + rows * (cardH + gapY) + 55;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background
+      ctx.fillStyle = "#FFF8F0";
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Banner
+      roundRect(ctx, 40, 35, W - 80, 150, 24, "#D94E1F");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 38px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("THỰC ĐƠN CĂNG TIN HÔM NAY", W / 2, 98);
+
+      ctx.fillStyle = "#FFE8D6";
+      ctx.font = "20px Arial, sans-serif";
+      ctx.fillText("Tươi ngon mỗi ngày • An toàn vệ sinh thực phẩm • Phục vụ tận tâm", W / 2, 145);
+
+      // Load images safely
+      const loadedImages = await Promise.all(list.map(d => loadImageSafe(d.image)));
+
+      list.forEach((dish, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = startX + c * (cardW + gapX);
+        const y = startY + r * (cardH + gapY);
+
+        // Card Shadow & Body
+        roundRect(ctx, x + 4, y + 6, cardW, cardH, 18, "#EADBC8");
+        roundRect(ctx, x, y, cardW, cardH, 18, "#FFFFFF", "#F0DEC8", 2);
+
+        // Image Area
+        const imgX = x + 16;
+        const imgY = y + 16;
+        const imgW = cardW - 32;
+        const imgH = 160;
+
+        ctx.save();
+        roundRectPath(ctx, imgX, imgY, imgW, imgH, 14);
+        ctx.clip();
+        const imgEl = loadedImages[idx];
+        if (imgEl) {
+          ctx.drawImage(imgEl, imgX, imgY, imgW, imgH);
+        } else {
+          ctx.fillStyle = "#FFF1E6";
+          ctx.fillRect(imgX, imgY, imgW, imgH);
+        }
+        ctx.restore();
+
+        // Tag Pill
+        roundRect(ctx, imgX + 10, imgY + 10, 96, 26, 10, "#D94E1F");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 13px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(dish.tag || "Món ngon", imgX + 58, imgY + 27);
+
+        // Dish Name & Price
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#1F2937";
+        ctx.font = "bold 20px Arial, sans-serif";
+        ctx.fillText(truncateText(ctx, dish.name, cardW - 36), x + 20, y + 210);
+
+        ctx.fillStyle = "#D94E1F";
+        ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText(formatVND(dish.price), x + 20, y + 252);
+      });
+
+      // Footer
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#6B7280";
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillText("Căng Tin Trường Học • Chúc Quý Khách Ngon Miệng!", W / 2, H - 22);
+
+      // Download PNG
+      const link = document.createElement("a");
+      link.download = "ThucDon_01.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function loadImageSafe(src) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke = null, lineWidth = 1) {
+      roundRectPath(ctx, x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lineWidth;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function truncateText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 0 && ctx.measureText(t + "...").width > maxW) {
+        t = t.slice(0, -1);
+      }
+      return t + "...";
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
